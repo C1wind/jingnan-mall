@@ -26,6 +26,14 @@
         </nav>
         <div class="nav-actions">
             <a class="nav-icon" th:href="@{/products}">搜索</a>
+            <a class="nav-icon" th:if="${currentUser == null}" th:href="@{/login}">登录</a>
+            <a class="nav-icon nav-register" th:if="${currentUser == null}" th:href="@{/register}">注册</a>
+            <div class="nav-user" th:if="${currentUser != null}">
+                <span th:text="${currentUser.nickname}">用户</span>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="link-btn">退出</button>
+                </form>
+            </div>
         </div>
     </div>
 </header>
@@ -45,6 +53,11 @@
         <div class="footer-col">
             <h4>逛一逛</h4>
             <a th:each="c : ${navCategories}" th:href="@{/products(category=${c.id})}" th:text="${c.name}">分类</a>
+        </div>
+        <div class="footer-col">
+            <h4>我的账户</h4>
+            <a th:if="${currentUser == null}" th:href="@{/login}">登录 / 注册</a>
+            <a th:if="${currentUser != null}" th:href="@{/products}">继续逛逛</a>
         </div>
         <div class="footer-col">
             <h4>关于本站</h4>

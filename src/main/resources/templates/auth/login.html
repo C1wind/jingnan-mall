@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('登录')}"></head>
+<body class="auth-body">
+
+<main class="auth-page">
+    <section class="auth-visual">
+        <a class="auth-brand" th:href="@{/}">京南<span>百货</span></a>
+        <div class="auth-quote">
+            <p class="eyebrow light">京南百货 · 日常选物</p>
+            <blockquote>把日子，<br>过得踏实一点。</blockquote>
+            <p class="auth-quote-note">登录后可继续浏览商品，并保留你的账户信息。</p>
+        </div>
+        <div class="auth-visual-foot">
+            <span>课程实验作品</span>
+            <span>京南百货 · 二〇二六</span>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-box">
+            <p class="eyebrow">欢迎回来</p>
+            <h1>登录账户</h1>
+            <p class="auth-sub">还没有账号？<a th:href="@{/register}">立即注册</a></p>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="auth-form" th:action="@{/login}" method="post">
+                <input type="hidden" name="redirect" th:value="${redirect}">
+                <label class="field">
+                    <span>登录名</span>
+                    <input type="text" name="username" th:value="${username}" required autofocus
+                           autocomplete="username" placeholder="请输入登录名">
+                </label>
+                <label class="field">
+                    <span>密码</span>
+                    <input type="password" name="password" required autocomplete="current-password" placeholder="请输入密码">
+                </label>
+                <button class="btn btn-block" type="submit">登录</button>
+            </form>
+
+            <div class="demo-hint">
+                <p class="demo-title">测试账号</p>
+                <div><span>顾客</span><code>demo / 123456</code></div>
+            </div>
+
+            <a class="back-link" th:href="@{/}">← 返回商店首页</a>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+
+
+

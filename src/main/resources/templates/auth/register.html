@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('注册')}"></head>
+<body class="auth-body">
+
+<main class="auth-page">
+    <section class="auth-visual">
+        <a class="auth-brand" th:href="@{/}">京南<span>百货</span></a>
+        <div class="auth-quote">
+            <p class="eyebrow light">加入京南</p>
+            <blockquote>把喜欢的，<br>慢慢用旧。</blockquote>
+            <p class="auth-quote-note">注册后可以保存你的账户信息，方便下次登录。</p>
+        </div>
+        <div class="auth-visual-foot">
+            <span>课程实验作品</span>
+            <span>京南百货 · 二〇二六</span>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-box auth-box-wide">
+            <p class="eyebrow">创建账户</p>
+            <h1>注册新账户</h1>
+            <p class="auth-sub">已有账号？<a th:href="@{/login}">直接登录</a></p>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="auth-form" th:action="@{/register}" th:object="${form}" method="post">
+                <div class="field-row">
+                    <label class="field">
+                        <span>登录名</span>
+                        <input type="text" th:field="*{username}" autocomplete="username" placeholder="3-20 位字母或数字">
+                        <em class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">错误</em>
+                    </label>
+                    <label class="field">
+                        <span>昵称</span>
+                        <input type="text" th:field="*{nickname}" autocomplete="nickname" placeholder="怎么称呼你">
+                        <em class="field-error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}">错误</em>
+                    </label>
+                </div>
+                <div class="field-row">
+                    <label class="field">
+                        <span>密码</span>
+                        <input type="password" th:field="*{password}" autocomplete="new-password" placeholder="至少 6 位">
+                        <em class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">错误</em>
+                    </label>
+                    <label class="field">
+                        <span>确认密码</span>
+                        <input type="password" th:field="*{confirmPassword}" autocomplete="new-password" placeholder="再次输入密码">
+                        <em class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">错误</em>
+                    </label>
+                </div>
+                <label class="field">
+                    <span>邮箱</span>
+                    <input type="email" th:field="*{email}" autocomplete="email" placeholder="name@example.com">
+                    <em class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">错误</em>
+                </label>
+                <label class="field">
+                    <span>手机号（选填）</span>
+                    <input type="text" th:field="*{phone}" autocomplete="tel" placeholder="11 位手机号">
+                    <em class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">错误</em>
+                </label>
+                <button class="btn btn-block" type="submit">注册</button>
+            </form>
+
+            <p class="auth-agreement">注册即表示同意本站仅用于课程演示，不会产生真实交易。</p>
+            <a class="back-link" th:href="@{/}">← 返回商店首页</a>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+
+
+
