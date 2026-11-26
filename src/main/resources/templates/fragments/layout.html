@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · 京南百货'">京南百货</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B1916'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23F5F1E8' font-family='serif'%3E京%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header th:fragment="header" class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="topbar-slogan">京南百货，为日常挑选耐用的好物。</span>
+        </div>
+    </div>
+    <div class="container nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-cn">京南</span>
+            <span class="brand-sub">百货</span>
+        </a>
+        <nav class="main-nav" aria-label="主导航">
+            <a th:href="@{/products}">全部商品</a>
+            <a th:each="c : ${navCategories}" th:href="@{/products(category=${c.id})}" th:text="${c.name}">分类</a>
+        </nav>
+        <div class="nav-actions">
+            <a class="nav-icon" th:href="@{/products}">搜索</a>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash" class="flash-wrap">
+    <div class="flash ok" th:if="${ok != null}" th:text="${ok}">操作成功</div>
+    <div class="flash error" th:if="${error != null}" th:text="${error}">操作失败</div>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <div class="footer-logo">京南百货</div>
+            <p th:text="${siteSlogan}">为日常，选一件耐用的好物。</p>
+            <p class="footer-note">我们挑选耐用、克制、可以陪伴很久的日常物件。</p>
+        </div>
+        <div class="footer-col">
+            <h4>逛一逛</h4>
+            <a th:each="c : ${navCategories}" th:href="@{/products(category=${c.id})}" th:text="${c.name}">分类</a>
+        </div>
+        <div class="footer-col">
+            <h4>关于本站</h4>
+            <p class="footer-meta">课程实验作品</p>
+            <p class="footer-meta">商品浏览 · 分类筛选 · 关键词查询</p>
+            <p class="footer-meta">页面与数据持续完善中</p>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>© 2026 京南百货</span>
+        <span>本页面为教学演示，商品信息为模拟数据</span>
+    </div>
+</footer>
+
+</body>
+</html>

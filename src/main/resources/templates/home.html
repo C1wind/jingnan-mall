@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('首页')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <p class="eyebrow">京南百货 · 二〇二六</p>
+                <h1>把日常<br>过得<em>轻</em>一点。</h1>
+                <p class="hero-lead">
+                    我们挑选耐用、克制、可以陪伴很久的物件。
+                    少一点喧哗，多一点余地。
+                </p>
+                <div class="hero-actions">
+                    <a class="btn" th:href="@{/products}">浏览全部商品</a>
+                    <a class="link-arrow" th:href="@{/products(sort='sales')}">看本周热销 <span>→</span></a>
+                </div>
+                <div class="hero-meta">
+                    <div><strong th:text="${#numbers.formatInteger(totalProducts, 2)}">17</strong><span>在售单品</span></div>
+                    <div><strong th:text="${#numbers.formatInteger(#lists.size(categories), 2)}">06</strong><span>生活分类</span></div>
+                    <div><strong>30</strong><span>天无理由退换</span></div>
+                </div>
+            </div>
+            <figure class="hero-figure">
+                <div class="hero-img">
+                    <img th:src="@{/images/hero.jpg}" alt="京南百货 · 器物与日常">
+                </div>
+                <figcaption>
+                    <span class="fig-tag">2026 春夏选物</span>
+                    <a th:href="@{/products}">器物与日常 · 编辑推荐</a>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <div class="section-title">
+                    <span class="index">01</span>
+                    <h2>按分类逛</h2>
+                </div>
+                <a class="link-arrow" th:href="@{/products}">全部商品 <span>→</span></a>
+            </div>
+            <div class="category-grid">
+                <a class="category-card" th:each="c, i : ${categories}" th:href="@{/products(category=${c.id})}">
+                    <span class="cat-index" th:text="${#numbers.formatInteger(i.count, 2)}">01</span>
+                    <span class="cat-name" th:text="${c.name}">家居器物</span>
+                    <span class="cat-count"><span th:text="${categoryCounts[c.id] ?: 0}">0</span> 件</span>
+                    <span class="cat-arrow">↗</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-tint">
+        <div class="container">
+            <div class="section-head">
+                <div class="section-title">
+                    <span class="index">02</span>
+                    <h2>本周新上</h2>
+                </div>
+                <a class="link-arrow" th:href="@{/products}">查看更多 <span>→</span></a>
+            </div>
+            <div class="product-grid">
+                <div th:each="p : ${newArrivals}">
+                    <article th:replace="~{fragments/product :: card(${p})}"></article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="editorial">
+        <div class="container editorial-grid">
+            <div class="editorial-quote">
+                <p class="eyebrow light">选物标准</p>
+                <blockquote>好的物件不必多，<br>但要经得起每天使用。</blockquote>
+            </div>
+            <div class="editorial-list">
+                <div class="editorial-item">
+                    <span>01</span>
+                    <div>
+                        <h3>材质诚实</h3>
+                        <p>木就是木，陶就是陶。不假装成别的样子，也不为廉价感做多余的修饰。</p>
+                    </div>
+                </div>
+                <div class="editorial-item">
+                    <span>02</span>
+                    <div>
+                        <h3>功能够用</h3>
+                        <p>只保留真正会用到的功能。把复杂留给自己，把简单交给使用者。</p>
+                    </div>
+                </div>
+                <div class="editorial-item">
+                    <span>03</span>
+                    <div>
+                        <h3>可以长久</h3>
+                        <p>耐用的东西更环保。我们偏好可维修、可替换、越用越有痕迹的设计。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" th:if="${!#lists.isEmpty(featured)}">
+        <div class="container">
+            <div class="section-head">
+                <div class="section-title">
+                    <span class="index">03</span>
+                    <h2>店长推荐</h2>
+                </div>
+                <a class="link-arrow" th:href="@{/products(sort='sales')}">销量排序 <span>→</span></a>
+            </div>
+            <div class="product-grid">
+                <div th:each="p : ${featured}">
+                    <article th:replace="~{fragments/product :: card(${p})}"></article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-band" id="about">
+        <div class="container about-grid">
+            <div>
+                <p class="eyebrow">关于京南</p>
+                <h2>一间只卖<br>「耐看」的百货店。</h2>
+            </div>
+            <div class="about-text">
+                <p>
+                    京南百货是一家虚构的生活百货商店，也是本人的课程实验作品。
+                    站内商品为教学演示数据，不产生真实交易。
+                </p>
+                <p>
+                    页面采用服务端渲染技术构建，使用关系型数据库存储数据，
+                    目前已实现商品浏览、分类筛选与关键词查询。
+                </p>
+                <a class="btn btn-ghost" th:href="@{/products}">走进商品目录</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

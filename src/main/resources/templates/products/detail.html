@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container breadcrumb">
+        <a th:href="@{/}">首页</a><span>/</span>
+        <a th:href="@{/products}">商品目录</a><span>/</span>
+        <a th:href="@{/products(category=${product.categoryId})}" th:text="${product.categoryName}">分类</a><span>/</span>
+        <span class="current" th:text="${product.name}">商品</span>
+    </div>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+    </div>
+
+    <div class="container product-layout">
+        <div class="product-media">
+            <div class="media-frame">
+                <img th:src="${product.imageUrl}" th:alt="${product.name}">
+            </div>
+            <p class="media-note">图片为生成式示意图，实际商品以实物为准。</p>
+        </div>
+
+        <div class="product-info">
+            <div class="product-kicker">
+                <span th:text="${product.categoryName}">家居器物</span>
+                <span class="badge" th:if="${product.badge != null}" th:text="${product.badge}">新品</span>
+            </div>
+            <h1 th:text="${product.name}">商品名称</h1>
+            <p class="product-sub" th:text="${product.subtitle}">商品副标题</p>
+
+            <div class="price-block">
+                <span class="price-now">¥<em th:text="${#numbers.formatDecimal(product.price,1,2)}">129.00</em></span>
+                <span class="price-was" th:if="${product.originalPrice != null}">
+                    ¥<span th:text="${#numbers.formatDecimal(product.originalPrice,1,2)}">169.00</span>
+                </span>
+            </div>
+
+            <a class="btn btn-ghost" th:href="@{/products}">继续浏览商品</a>
+
+            <dl class="spec-list">
+                <div><dt>商品编号</dt><dd th:text="${#numbers.formatInteger(product.id,4)}">0001</dd></div>
+                <div><dt>所属分类</dt><dd th:text="${product.categoryName}">家居器物</dd></div>
+                <div><dt>库存状态</dt>
+                    <dd th:text="${product.stock > 0 ? '现货 ' + product.stock + ' 件' : '暂时售罄'}">现货</dd>
+                </div>
+                <div><dt>累计售出</dt><dd th:text="${product.sales + ' 件'}">0 件</dd></div>
+            </dl>
+        </div>
+    </div>
+
+    <section class="section">
+        <div class="container detail-copy">
+            <div class="detail-label">
+                <span class="eyebrow">商品详情</span>
+                <h2>关于这件商品</h2>
+            </div>
+            <div class="detail-body">
+                <p th:text="${product.description}">商品描述</p>
+                <div class="detail-points">
+                    <div><span>01</span>满 199 元包邮，默认顺丰 / 京东发货</div>
+                    <div><span>02</span>支持 30 天无理由退换，运费由我们承担</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-tint" th:if="${!#lists.isEmpty(related)}">
+        <div class="container">
+            <div class="section-head">
+                <div class="section-title">
+                    <span class="index">↗</span>
+                    <h2>同类目商品</h2>
+                </div>
+                <a class="link-arrow" th:href="@{/products(category=${product.categoryId})}">查看分类 <span>→</span></a>
+            </div>
+            <div class="product-grid">
+                <div th:each="p : ${related}">
+                    <article th:replace="~{fragments/product :: card(${p})}"></article>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+
+

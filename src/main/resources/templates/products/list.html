@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('商品目录')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container page-head">
+        <p class="eyebrow">商品目录</p>
+        <div class="page-head-row">
+            <h1 th:text="${currentCategory != null ? currentCategory.name : '全部商品'}">全部商品</h1>
+            <p class="page-head-meta">
+                共 <strong th:text="${total}">17</strong> 件商品
+                <span th:if="${keyword != null and !keyword.isBlank()}">
+                    · 关键词「<span th:text="${keyword}">关键词</span>」
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="filter-bar">
+            <form class="search-form" th:action="@{/products}" method="get">
+                <input type="hidden" name="category" th:if="${categoryId != null}" th:value="${categoryId}">
+                <input type="hidden" name="sort" th:value="${sort}">
+                <input class="search-input" type="search" name="q" th:value="${keyword}"
+                       placeholder="搜索商品名称、材质、用途…" aria-label="搜索商品">
+                <button class="search-btn" type="submit">搜索</button>
+            </form>
+            <div class="sort-tabs">
+                <a th:href="@{/products(q=${keyword}, category=${categoryId}, sort='default')}"
+                   th:classappend="${sort == 'default' ? ' active' : ''}">最新</a>
+                <a th:href="@{/products(q=${keyword}, category=${categoryId}, sort='sales')}"
+                   th:classappend="${sort == 'sales' ? ' active' : ''}">销量</a>
+                <a th:href="@{/products(q=${keyword}, category=${categoryId}, sort='price_asc')}"
+                   th:classappend="${sort == 'price_asc' ? ' active' : ''}">价格 ↑</a>
+                <a th:href="@{/products(q=${keyword}, category=${categoryId}, sort='price_desc')}"
+                   th:classappend="${sort == 'price_desc' ? ' active' : ''}">价格 ↓</a>
+            </div>
+        </div>
+
+        <div class="chip-row">
+            <a class="chip" th:classappend="${categoryId == null ? ' active' : ''}"
+               th:href="@{/products(q=${keyword}, sort=${sort})}">全部</a>
+            <a class="chip" th:each="c : ${categories}"
+               th:classappend="${categoryId != null and categoryId == c.id ? ' active' : ''}"
+               th:href="@{/products(q=${keyword}, category=${c.id}, sort=${sort})}"
+               th:text="${c.name}">分类</a>
+        </div>
+
+        <div class="product-grid product-grid-list" th:if="${!#lists.isEmpty(products)}">
+            <div th:each="p : ${products}">
+                <article th:replace="~{fragments/product :: card(${p})}"></article>
+            </div>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(products)}">
+            <p class="empty-mark">∅</p>
+            <h3>没有找到相关商品</h3>
+            <p>换一个关键词，或者看看全部商品。</p>
+            <a class="btn" th:href="@{/products}">浏览全部商品</a>
+        </div>
+
+        <nav class="pagination" th:if="${totalPages > 1}" aria-label="分页">
+            <a th:if="${page > 1}"
+               th:href="@{/products(q=${keyword}, category=${categoryId}, sort=${sort}, page=${page - 1})}">上一页</a>
+            <a th:each="i : ${#numbers.sequence(1, totalPages)}"
+               th:href="@{/products(q=${keyword}, category=${categoryId}, sort=${sort}, page=${i})}"
+               th:classappend="${i == page ? ' active' : ''}" th:text="${i}">1</a>
+            <a th:if="${page < totalPages}"
+               th:href="@{/products(q=${keyword}, category=${categoryId}, sort=${sort}, page=${page + 1})}">下一页</a>
+        </nav>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

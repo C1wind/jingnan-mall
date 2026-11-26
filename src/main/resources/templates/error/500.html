@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('服务异常')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="error-page">
+    <p class="error-code">500</p>
+    <h1>页面出了点问题</h1>
+    <p th:text="${message != null ? message : '服务器处理请求时发生错误，请稍后重试。'}">服务器处理请求时发生错误。</p>
+    <div class="error-actions">
+        <a class="btn" th:href="@{/}">回到首页</a>
+        <a class="link-arrow" th:href="@{/products}">继续浏览 <span>→</span></a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

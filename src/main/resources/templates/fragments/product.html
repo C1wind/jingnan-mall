@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<article th:fragment="card(p)" class="product-card">
+    <a class="thumb" th:href="@{/products/{id}(id=${p.id})}">
+        <img th:src="${p.imageUrl}" th:alt="${p.name}" loading="lazy">
+        <span class="card-badge" th:if="${p.badge != null}" th:text="${p.badge}">新品</span>
+    </a>
+    <div class="card-body">
+        <div class="card-line">
+            <span class="card-cat" th:text="${p.categoryName}">家居器物</span>
+            <span class="card-price"><small>¥</small><span th:text="${#numbers.formatDecimal(p.price,1,2)}">129.00</span></span>
+        </div>
+        <a class="card-name" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">商品名称</a>
+        <p class="card-sub" th:text="${p.subtitle}">商品副标题</p>
+    </div>
+</article>
+
+</body>
+</html>
