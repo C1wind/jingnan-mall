@@ -1,0 +1,214 @@
+package com.jingnan.config;
+
+import com.jingnan.dao.CategoryDao;
+import com.jingnan.dao.ProductDao;
+import com.jingnan.dao.UserDao;
+import com.jingnan.domain.Category;
+import com.jingnan.domain.Product;
+import com.jingnan.domain.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 初始化演示数据：测试顾客、分类与商品。
+ * 仅在对应表为空时执行，重复启动不会产生重复数据。
+ */
+@Component
+public class DataSeeder implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
+
+    private final JdbcTemplate jdbc;
+    private final UserDao userDao;
+    private final CategoryDao categoryDao;
+    private final ProductDao productDao;
+    private final PasswordEncoder passwordEncoder;
+
+    public DataSeeder(JdbcTemplate jdbc, UserDao userDao, CategoryDao categoryDao,
+                      ProductDao productDao, PasswordEncoder passwordEncoder) {
+        this.jdbc = jdbc;
+        this.userDao = userDao;
+        this.categoryDao = categoryDao;
+        this.productDao = productDao;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    @Transactional
+    public void run(String... args) {
+        seedUsers();
+        if (count("categories") == 0) {
+            seedCategories();
+        }
+        if (count("products") == 0) {
+            seedProducts();
+        }
+
+        log.info("演示数据检查完成：用户 {} 个，商品 {} 件", count("users"), count("products"));
+    }
+
+    private long count(String table) {
+        Long n = jdbc.queryForObject("SELECT COUNT(*) FROM " + table, Long.class);
+        return n == null ? 0 : n;
+    }
+
+    private void seedUsers() {
+        if (userDao.count() > 0) {
+            return;
+        }
+
+
+        User customer = new User();
+        customer.setUsername("demo");
+        customer.setPassword(passwordEncoder.encode("123456"));
+        customer.setNickname("小满");
+        customer.setEmail("demo@example.com");
+        customer.setPhone("13800138000");
+        customer.setRole("CUSTOMER");
+        userDao.insert(customer);
+        log.info("已创建测试账号：demo/123456");
+    }
+
+    private void seedCategories() {
+        insertCategory("家居器物", "home", 1);
+        insertCategory("数码周边", "digital", 2);
+        insertCategory("文具纸品", "stationery", 3);
+        insertCategory("服饰配件", "apparel", 4);
+        insertCategory("厨房食器", "kitchen", 5);
+        insertCategory("户外出行", "outdoor", 6);
+    }
+
+    private void insertCategory(String name, String slug, int sort) {
+        Category c = new Category();
+        c.setName(name);
+        c.setSlug(slug);
+        c.setSortOrder(sort);
+        categoryDao.insert(c);
+    }
+
+    private void seedProducts() {
+        List<Category> categories = categoryDao.findAll();
+        long home = idOf(categories, "home");
+        long digital = idOf(categories, "digital");
+        long stationery = idOf(categories, "stationery");
+        long apparel = idOf(categories, "apparel");
+        long kitchen = idOf(categories, "kitchen");
+        long outdoor = idOf(categories, "outdoor");
+
+        insertProduct(home, "折光 · 玻璃冷水壶",
+                "耐热高硼硅玻璃，壶身一道折光",
+                "壶身由高硼硅玻璃手工吹制，壶壁上一道浅浅的折光，倒水时会在桌面投下细碎的光斑。容量 1.2L，可承受 -20℃ 至 120℃ 温差，冷泡茶、柠檬水都合适。",
+                "129.00", "169.00", 36, "新品", "/images/products/carafe.jpg");
+
+        insertProduct(home, "山影 · 粗陶茶具六件套",
+                "一壶四杯一公道，手作粗陶",
+                "取山峦起伏之意，釉色在窑变中自然晕开，每一套的纹理都不完全相同。包含茶壶、公道杯与四只品茗杯，适合两三人对坐慢饮。",
+                "268.00", "328.00", 18, "热销", "/images/products/teaset.jpg");
+
+        insertProduct(home, "静默 · 雪松香薰蜡烛",
+                "雪松与佛手柑，燃烧约 40 小时",
+                "大豆蜡基底，加入雪松、佛手柑与一点岩兰草。点燃后气味干净克制，适合阅读或独处时使用。玻璃杯身可洗净后作笔筒。",
+                "89.00", null, 60, null, "/images/products/candle.jpg");
+
+        insertProduct(home, "秩序 · 胡桃木收纳盘",
+                "把钥匙、手表和耳机放回原处",
+                "整块胡桃木铣削成型，底部植绒防滑。三个深浅不同的凹槽，分别放钥匙、手表与零钱，玄关因此清爽一些。",
+                "159.00", null, 42, null, "/images/products/tray.jpg");
+
+        insertProduct(home, "微光 · 床头阅读灯",
+                "三档暖光，触摸调光",
+                "灯罩为磨砂亚克力，光线柔和不刺眼；底座内置 4000mAh 电池，充满后可持续使用约 20 小时。三档色温，长按无级调光。",
+                "229.00", "269.00", 15, "新品", "/images/products/lamp.jpg");
+
+        insertProduct(digital, "轻屿 · 便携蓝牙音箱",
+                "手掌大小，续航 18 小时",
+                "铝合金一体外壳，织物网罩。双单元立体声，低频有弹性而不轰头。IPX5 防水，浴室、阳台、露营都能带上。",
+                "399.00", "459.00", 24, "新品", "/images/products/speaker.jpg");
+
+        insertProduct(digital, "墨点 · 磁吸无线充电座",
+                "15W 快充，可折叠支架",
+                "铝合金支架可折叠成 15° 与 60° 两个角度，横放竖放都稳。支持 15W 磁吸快充，夜间充电时指示灯会自动熄灭。",
+                "159.00", null, 41, null, "/images/products/charger.jpg");
+
+        insertProduct(digital, "回声 · 开放式蓝牙耳机",
+                "不入耳，听得到环境音",
+                "耳挂式设计，长时间佩戴耳道不闷。定向传声，通勤时仍能听到报站声。单次续航 8 小时，充电盒可再充 3 次。",
+                "299.00", null, 33, null, "/images/products/earphones.jpg");
+
+        insertProduct(stationery, "素页 · 布面笔记本",
+                "100g 米白纸，180° 平摊",
+                "布面精装，书脊可以完全摊平。内页为 100g 米白道林纸，钢笔书写不洇墨。共 160 页，横线间距 7mm。",
+                "45.00", "88.00", 88, "热销", "/images/products/notebook.jpg");
+
+        insertProduct(stationery, "晨间 · 黄铜书签",
+                "越用越亮的黄铜小物",
+                "0.8mm 黄铜薄片，激光切割成细长条形，边缘手工打磨。使用久了会自然氧化，再擦亮，留下自己的使用痕迹。",
+                "29.00", null, 120, null, "/images/products/bookmark.jpg");
+
+        insertProduct(stationery, "纸间 · 活页手账本",
+                "可替换内芯，六孔金属夹",
+                "金属六孔夹配合可替换内芯，写完只需换纸。附赠月计划、方格、空白三种内芯，自由组合。",
+                "59.00", null, 64, null, "/images/products/journal.jpg");
+
+        insertProduct(apparel, "雾灰 · 亚麻围巾",
+                "水洗亚麻，越洗越软",
+                "选用 100% 亚麻，经过三次水洗，初上手就有旧物的柔软。宽度 70cm，可绕两圈，也可当披肩。",
+                "189.00", null, 27, null, "/images/products/scarf.jpg");
+
+        insertProduct(apparel, "本白 · 棉质托特包",
+                "12 安帆布，可装下 14 寸电脑",
+                "12 安重磅帆布，包口内嵌磁扣，内侧两个小口袋。肩带加宽，装满书也不硌肩。",
+                "109.00", null, 51, null, "/images/products/tote.jpg");
+
+        insertProduct(kitchen, "粗陶 · 手冲咖啡杯",
+                "杯口微撇，聚香",
+                "杯壁略厚，握在手里有分量；杯口微微外撇，香气更容易聚拢。内壁施透明釉，外壁保留粗陶颗粒感。",
+                "68.00", null, 76, null, "/images/products/cup.jpg");
+
+        insertProduct(kitchen, "榉木 · 整木砧板",
+                "整木无拼接，两面可用",
+                "整块榉木加工，无胶水拼接。一面开导水槽切水果，一面平整切面包。使用后擦干立放即可。",
+                "119.00", null, 22, null, "/images/products/board.jpg");
+
+        insertProduct(outdoor, "行者 · 真空保温杯",
+                "316 不锈钢，保温 12 小时",
+                "316 食品级不锈钢内胆，抽真空双层结构，热水 12 小时后仍有 55℃。杯盖可拆洗，杯身哑光喷涂不易留指纹。",
+                "99.00", null, 45, null, "/images/products/bottle.jpg");
+
+        insertProduct(outdoor, "野径 · 轻量折叠椅",
+                "1.9kg，承重 120kg",
+                "铝合金骨架，600D 牛津布座面，收起来只有一把雨伞大小。适合露营、野餐，也适合放在阳台。",
+                "219.00", "259.00", 12, "新品", "/images/products/chair.jpg");
+    }
+
+    private void insertProduct(long categoryId, String name, String subtitle, String description,
+                               String price, String originalPrice, int stock, String badge, String imageUrl) {
+        Product p = new Product();
+        p.setCategoryId(categoryId);
+        p.setName(name);
+        p.setSubtitle(subtitle);
+        p.setDescription(description);
+        p.setPrice(new BigDecimal(price));
+        p.setOriginalPrice(originalPrice == null ? null : new BigDecimal(originalPrice));
+        p.setStock(stock);
+        p.setSales(0);
+        p.setBadge(badge);
+        p.setImageUrl(imageUrl);
+        p.setStatus(com.jingnan.common.ProductStatus.ON_SALE);
+        productDao.insert(p);
+    }
+
+    private static long idOf(List<Category> categories, String slug) {
+        return categories.stream().filter(c -> slug.equals(c.getSlug())).findFirst()
+                .map(Category::getId).orElseThrow();
+    }
+}
+

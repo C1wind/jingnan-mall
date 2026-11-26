@@ -1,0 +1,38 @@
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 2h
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+
+spring:
+  application:
+    name: jingnan-mall
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3307}/${DB_NAME:jingnan_mall}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USER:mall}
+    password: ${DB_PASSWORD:mall123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      encoding: UTF-8
+
+  thymeleaf:
+    cache: false
+
+app:
+  site-name: 京南百货
+  site-slogan: 为日常，选一件耐用的好物。
+
+logging:
+  level:
+    root: INFO
+    com.jingnan: INFO
