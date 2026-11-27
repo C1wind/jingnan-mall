@@ -162,5 +162,11 @@ public class ProductDao {
                 quantity, quantity, productId, quantity);
     }
 
+    /** 取消订单时回补库存与销量 */
+    public int increaseStock(long productId, int quantity) {
+        return jdbc.update("UPDATE products SET stock = stock + ?, sales = GREATEST(sales - ?, 0) WHERE id = ?",
+                quantity, quantity, productId);
+    }
+
 }
 

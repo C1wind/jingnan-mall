@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS orders (
     receiver_address  VARCHAR(200)  NOT NULL COMMENT '收货地址',
     remark            VARCHAR(200)  DEFAULT NULL COMMENT '订单备注',
     created_at        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '下单时间',
+    cancelled_at      DATETIME      DEFAULT NULL COMMENT '取消时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_orders_no (order_no),
     KEY idx_orders_user (user_id, created_at),

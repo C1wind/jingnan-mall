@@ -1525,6 +1525,19 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     font-variant-numeric: tabular-nums;
 }
 
+.cancel-link {
+    margin-top: 14px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: rgba(245, 241, 232, .45);
+    cursor: pointer;
+}
+
+.cancel-link:hover { color: var(--paper); }
+
 
 @media (max-width: 960px) {
     .checkout-layout, .success-layout { grid-template-columns: 1fr; gap: 32px; }

@@ -92,4 +92,15 @@ public class CheckoutController {
             return "redirect:/cart";
         }
     }
+
+    @PostMapping("/checkout/{id}/cancel")
+    public String cancel(@PathVariable long id, HttpSession session, RedirectAttributes redirectAttributes) {
+        try {
+            orderService.cancel(id, LoginInterceptor.uid(session));
+            redirectAttributes.addFlashAttribute("ok", "订单已取消，库存已恢复");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/checkout/success/" + id;
+    }
 }

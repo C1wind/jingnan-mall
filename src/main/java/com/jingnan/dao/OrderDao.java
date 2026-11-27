@@ -35,6 +35,7 @@ public class OrderDao {
         o.setReceiverAddress(rs.getString("receiver_address"));
         o.setRemark(rs.getString("remark"));
         o.setCreatedAt(toLocal(rs.getTimestamp("created_at")));
+        o.setCancelledAt(toLocal(rs.getTimestamp("cancelled_at")));
         return o;
     };
 
@@ -99,5 +100,11 @@ public class OrderDao {
 
     public List<OrderItem> findItems(long orderId) {
         return jdbc.query("SELECT * FROM order_items WHERE order_id = ? ORDER BY id", ITEM_MAPPER, orderId);
+    }
+
+    /** 取消待付款订单，返回受影响行数；0 表示状态已变化。 */
+    public int markCancelled(long id) {
+        return jdbc.update("UPDATE orders SET status = 'CANCELLED', cancelled_at = NOW() "
+                + "WHERE id = ? AND status = 'PENDING_PAYMENT'", id);
     }
 }

@@ -103,4 +103,21 @@ public class OrderService {
         order.setItems(orderDao.findItems(orderId));
         return order;
     }
+
+    /** 取消未付款订单并回补库存 */
+    @Transactional
+    public void cancel(long orderId, long userId) {
+        Order order = getOwnedOrder(orderId, userId);
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+            throw new BusinessException("只有待付款订单可以取消");
+        }
+        if (orderDao.markCancelled(orderId) == 0) {
+            throw new BusinessException("订单状态已变化，请刷新页面后重试");
+        }
+        for (OrderItem item : order.getItems()) {
+            if (item.getProductId() != null) {
+                productDao.increaseStock(item.getProductId(), item.getQuantity());
+            }
+        }
+    }
 }

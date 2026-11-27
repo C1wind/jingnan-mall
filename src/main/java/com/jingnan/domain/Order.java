@@ -23,6 +23,7 @@ public class Order {
     private String receiverAddress;
     private String remark;
     private LocalDateTime createdAt;
+    private LocalDateTime cancelledAt;
     private List<OrderItem> items = new ArrayList<>();
 
     /** 订单总件数 */
@@ -62,6 +63,9 @@ public class Order {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public LocalDateTime getCancelledAt() { return cancelledAt; }
+    public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
 
     public List<OrderItem> getItems() { return items; }
     public void setItems(List<OrderItem> items) { this.items = items; }
