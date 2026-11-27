@@ -2,6 +2,21 @@
 (function () {
     'use strict';
 
+    // 数量步进器
+    document.querySelectorAll('.qty-stepper').forEach(function (stepper) {
+        var input = stepper.querySelector('input[type="number"]');
+        if (!input) return;
+        stepper.querySelectorAll('button[data-step]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var step = parseInt(btn.getAttribute('data-step'), 10) || 0;
+                var min = parseInt(input.getAttribute('min') || '1', 10);
+                var max = parseInt(input.getAttribute('max') || '999', 10);
+                var next = (parseInt(input.value, 10) || min) + step;
+                input.value = Math.min(Math.max(next, min), Math.max(max, min));
+            });
+        });
+    });
+
     // 图片加载失败时保留版式，不显示破图
     document.querySelectorAll('img').forEach(function (img) {
         img.addEventListener('error', function () {

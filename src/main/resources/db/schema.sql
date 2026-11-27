@@ -45,3 +45,16 @@ CREATE TABLE IF NOT EXISTS products (
     KEY idx_products_status (status),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '商品表';
+
+CREATE TABLE IF NOT EXISTS cart_items (
+    id          BIGINT   NOT NULL AUTO_INCREMENT COMMENT '购物车条目ID',
+    user_id     BIGINT   NOT NULL COMMENT '用户ID',
+    product_id  BIGINT   NOT NULL COMMENT '商品ID',
+    quantity    INT      NOT NULL DEFAULT 1 COMMENT '数量',
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '加入时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_cart_user_product (user_id, product_id),
+    CONSTRAINT fk_cart_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_cart_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '购物车表';
+

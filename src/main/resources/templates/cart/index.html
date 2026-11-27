@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('购物车')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container page-head">
+        <p class="eyebrow">我的选择</p>
+        <div class="page-head-row">
+            <h1>购物车</h1>
+            <p class="page-head-meta" th:if="${!#lists.isEmpty(items)}">
+                共 <strong th:text="${#lists.size(items)}">0</strong> 种商品
+            </p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+            <p class="empty-mark">∅</p>
+            <h3>购物车还是空的</h3>
+            <p>去商品目录看看，挑一件可以用很久的物件。</p>
+            <a class="btn" th:href="@{/products}">去逛逛</a>
+        </div>
+
+        <div class="cart-layout" th:if="${!#lists.isEmpty(items)}">
+            <section class="cart-main">
+                <div class="cart-row" th:each="it : ${items}">
+                    <a class="cart-thumb" th:href="@{/products/{id}(id=${it.productId})}">
+                        <img th:src="${it.product.imageUrl}" th:alt="${it.product.name}">
+                    </a>
+                    <div class="cart-info">
+                        <a class="cart-name" th:href="@{/products/{id}(id=${it.productId})}"
+                           th:text="${it.product.name}">商品名称</a>
+                        <p class="cart-meta">
+                            <span th:text="${it.product.categoryName}">分类</span>
+                            <span th:if="${it.product.badge != null}" th:text="${it.product.badge}">新品</span>
+                        </p>
+                        <p class="cart-stock" th:text="${'库存 ' + it.product.stock + ' 件'}">库存</p>
+                    </div>
+                    <div class="cart-unit">
+                        <span class="unit-label">单价</span>
+                        <span>¥<span th:text="${#numbers.formatDecimal(it.product.price,1,2)}">0.00</span></span>
+                    </div>
+                    <form class="cart-qty" th:action="@{/cart/update}" method="post">
+                        <input type="hidden" name="productId" th:value="${it.productId}">
+                        <div class="qty-stepper small">
+                            <button type="button" data-step="-1" aria-label="减少">−</button>
+                            <input type="number" name="quantity" th:value="${it.quantity}" min="1"
+                                   th:max="${it.product.stock}" aria-label="数量">
+                            <button type="button" data-step="1" aria-label="增加">+</button>
+                        </div>
+                        <button class="link-btn" type="submit">更新</button>
+                    </form>
+                    <div class="cart-subtotal">
+                        <span class="unit-label">小计</span>
+                        <span>¥<span th:text="${#numbers.formatDecimal(it.subtotal,1,2)}">0.00</span></span>
+                    </div>
+                    <form class="cart-remove" th:action="@{/cart/remove}" method="post">
+                        <input type="hidden" name="productId" th:value="${it.productId}">
+                        <button class="link-btn danger" type="submit">移除</button>
+                    </form>
+                </div>
+                <div class="cart-foot">
+                    <a class="link-arrow" th:href="@{/products}"><span>←</span> 继续购物</a>
+                    <span class="cart-foot-note">满 199 元包邮 · 30 天无理由退换</span>
+                </div>
+            </section>
+
+            <aside class="summary-card">
+                <p class="eyebrow">结算</p>
+                <h2>订单摘要</h2>
+                <dl class="summary-list">
+                    <div><dt>商品合计</dt><dd>¥<span th:text="${#numbers.formatDecimal(total,1,2)}">0.00</span></dd></div>
+                    <div><dt>运费</dt><dd class="free">包邮</dd></div>
+                    <div><dt>优惠</dt><dd>—</dd></div>
+                </dl>
+                <div class="summary-total">
+                    <span>应付金额</span>
+                    <strong>¥<span th:text="${#numbers.formatDecimal(total,1,2)}">0.00</span></strong>
+                </div>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

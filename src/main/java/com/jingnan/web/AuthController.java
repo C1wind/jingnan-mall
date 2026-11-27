@@ -29,7 +29,7 @@ public class AuthController {
 
     @GetMapping("/login")
     public String loginPage(@RequestParam(required = false) String redirect, HttpSession session, Model model) {
-        if (session.getAttribute("uid") != null) {
+        if (session.getAttribute(LoginInterceptor.SESSION_UID) != null) {
             return "redirect:/";
         }
         model.addAttribute("redirect", redirect);
@@ -44,9 +44,7 @@ public class AuthController {
                           Model model) {
         try {
             User user = authService.login(username.trim(), password);
-            session.setAttribute("uid", user.getId());
-            session.setAttribute("loginRole", user.getRole());
-            session.setAttribute("loginNickname", user.getNickname());
+            LoginInterceptor.login(session, user);
             return "redirect:" + safeRedirect(redirect, "/");
         } catch (BusinessException e) {
             model.addAttribute("error", e.getMessage());

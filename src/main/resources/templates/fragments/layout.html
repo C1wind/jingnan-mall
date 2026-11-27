@@ -26,6 +26,10 @@
         </nav>
         <div class="nav-actions">
             <a class="nav-icon" th:href="@{/products}">搜索</a>
+            <a class="nav-icon cart-link" th:href="@{/cart}">
+                购物车
+                <span class="cart-count" th:if="${cartCount > 0}" th:text="${cartCount}">0</span>
+            </a>
             <a class="nav-icon" th:if="${currentUser == null}" th:href="@{/login}">登录</a>
             <a class="nav-icon nav-register" th:if="${currentUser == null}" th:href="@{/register}">注册</a>
             <div class="nav-user" th:if="${currentUser != null}">
@@ -56,6 +60,7 @@
         </div>
         <div class="footer-col">
             <h4>我的账户</h4>
+            <a th:href="@{/cart}">购物车</a>
             <a th:if="${currentUser == null}" th:href="@{/login}">登录 / 注册</a>
             <a th:if="${currentUser != null}" th:href="@{/products}">继续逛逛</a>
         </div>
