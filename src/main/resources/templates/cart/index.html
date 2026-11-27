@@ -81,6 +81,8 @@
                     <span>应付金额</span>
                     <strong>¥<span th:text="${#numbers.formatDecimal(total,1,2)}">0.00</span></strong>
                 </div>
+                <a class="btn btn-block" th:href="@{/checkout}">去结算</a>
+                <p class="summary-note">下一步填写收货信息。</p>
             </aside>
         </div>
     </div>

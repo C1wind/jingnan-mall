@@ -58,3 +58,36 @@ CREATE TABLE IF NOT EXISTS cart_items (
     CONSTRAINT fk_cart_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '购物车表';
 
+CREATE TABLE IF NOT EXISTS orders (
+    id                BIGINT        NOT NULL AUTO_INCREMENT COMMENT '订单ID',
+    order_no          VARCHAR(32)   NOT NULL COMMENT '订单号',
+    user_id           BIGINT        NOT NULL COMMENT '下单用户',
+    status            VARCHAR(24)   NOT NULL COMMENT '订单状态',
+    total_amount      DECIMAL(10,2) NOT NULL COMMENT '订单总额',
+    receiver_name     VARCHAR(32)   NOT NULL COMMENT '收货人',
+    receiver_phone    VARCHAR(20)   NOT NULL COMMENT '联系电话',
+    receiver_address  VARCHAR(200)  NOT NULL COMMENT '收货地址',
+    remark            VARCHAR(200)  DEFAULT NULL COMMENT '订单备注',
+    created_at        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '下单时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_orders_no (order_no),
+    KEY idx_orders_user (user_id, created_at),
+    KEY idx_orders_status (status),
+    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '订单表';
+
+CREATE TABLE IF NOT EXISTS order_items (
+    id             BIGINT        NOT NULL AUTO_INCREMENT COMMENT '订单明细ID',
+    order_id       BIGINT        NOT NULL COMMENT '订单ID',
+    product_id     BIGINT        DEFAULT NULL COMMENT '商品ID（商品删除后保留快照）',
+    product_name   VARCHAR(80)   NOT NULL COMMENT '下单时的商品名快照',
+    product_image  VARCHAR(500)  DEFAULT NULL COMMENT '下单时的商品图快照',
+    price          DECIMAL(10,2) NOT NULL COMMENT '下单时的单价',
+    quantity       INT           NOT NULL COMMENT '购买数量',
+    subtotal       DECIMAL(10,2) NOT NULL COMMENT '小计',
+    PRIMARY KEY (id),
+    KEY idx_order_items_order (order_id),
+    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '订单明细表';
+
+

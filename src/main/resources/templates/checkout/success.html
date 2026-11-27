@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('订单确认')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container page-head">
+        <p class="eyebrow">下单完成</p>
+        <div class="page-head-row">
+            <h1>订单已创建</h1>
+            <p class="page-head-meta">订单号 <strong th:text="${order.orderNo}">JN20261127000000</strong></p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="success-layout">
+            <section class="success-card">
+                <div class="success-head">
+                    <h2>商品清单</h2>
+                    <span class="success-status" th:text="${order.status.label}">待付款</span>
+                </div>
+                <div class="success-item" th:each="it : ${order.items}">
+                    <img th:src="${it.productImage}" th:alt="${it.productName}">
+                    <div>
+                        <p th:text="${it.productName}">商品名称</p>
+                        <span th:text="${'× ' + it.quantity}">×1</span>
+                    </div>
+                    <strong>¥<span th:text="${#numbers.formatDecimal(it.subtotal,1,2)}">0.00</span></strong>
+                </div>
+                <div class="success-total">
+                    <span>共 <strong th:text="${order.totalQuantity}">1</strong> 件，合计</span>
+                    <strong>¥<span th:text="${#numbers.formatDecimal(order.totalAmount,1,2)}">0.00</span></strong>
+                </div>
+            </section>
+
+            <aside class="summary-card">
+                <p class="eyebrow">订单信息</p>
+                <h2>收货信息</h2>
+                <dl class="summary-list">
+                    <div><dt>收货人</dt><dd th:text="${order.receiverName}">收货人</dd></div>
+                    <div><dt>联系电话</dt><dd th:text="${order.receiverPhone}">电话</dd></div>
+                    <div><dt>收货地址</dt><dd th:text="${order.receiverAddress}">地址</dd></div>
+                    <div th:if="${order.remark != null and !order.remark.isBlank()}">
+                        <dt>备注</dt><dd th:text="${order.remark}">备注</dd>
+                    </div>
+                </dl>
+                <a class="btn btn-block" th:href="@{/products}">继续购物</a>
+                <p class="summary-note">订单已保存，请核对收货信息。</p>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

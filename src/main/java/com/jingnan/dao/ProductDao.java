@@ -154,5 +154,13 @@ public class ProductDao {
                 MAPPER, categoryId, excludeId, limit);
     }
 
+    /**
+     * 下单扣减库存：WHERE 中带 stock >= ?，由数据库保证原子性，防止超卖。
+     */
+    public int decreaseStock(long productId, int quantity) {
+        return jdbc.update("UPDATE products SET stock = stock - ?, sales = sales + ? WHERE id = ? AND stock >= ?",
+                quantity, quantity, productId, quantity);
+    }
+
 }
 

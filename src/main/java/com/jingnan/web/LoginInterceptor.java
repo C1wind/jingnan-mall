@@ -11,7 +11,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 登录拦截器：购物车页面必须登录后访问。
+ * 登录拦截器：购物车、结算等页面必须登录后访问。
  */
 @Component
 public class LoginInterceptor implements HandlerInterceptor {

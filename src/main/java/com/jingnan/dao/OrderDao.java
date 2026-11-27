@@ -1,0 +1,103 @@
+package com.jingnan.dao;
+
+import com.jingnan.common.OrderStatus;
+import com.jingnan.domain.Order;
+import com.jingnan.domain.OrderItem;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
+
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 订单表访问对象：下单、详情与明细。
+ */
+@Repository
+public class OrderDao {
+
+    private static final RowMapper<Order> MAPPER = (rs, rowNum) -> {
+        Order o = new Order();
+        o.setId(rs.getLong("id"));
+        o.setOrderNo(rs.getString("order_no"));
+        o.setUserId(rs.getLong("user_id"));
+        o.setUserNickname(rs.getString("user_nickname"));
+        o.setStatus(OrderStatus.valueOf(rs.getString("status")));
+        o.setTotalAmount(rs.getBigDecimal("total_amount"));
+        o.setReceiverName(rs.getString("receiver_name"));
+        o.setReceiverPhone(rs.getString("receiver_phone"));
+        o.setReceiverAddress(rs.getString("receiver_address"));
+        o.setRemark(rs.getString("remark"));
+        o.setCreatedAt(toLocal(rs.getTimestamp("created_at")));
+        return o;
+    };
+
+    private static final RowMapper<OrderItem> ITEM_MAPPER = (rs, rowNum) -> {
+        OrderItem it = new OrderItem();
+        it.setId(rs.getLong("id"));
+        it.setOrderId(rs.getLong("order_id"));
+        long productId = rs.getLong("product_id");
+        it.setProductId(rs.wasNull() ? null : productId);
+        it.setProductName(rs.getString("product_name"));
+        it.setProductImage(rs.getString("product_image"));
+        it.setPrice(rs.getBigDecimal("price"));
+        it.setQuantity(rs.getInt("quantity"));
+        it.setSubtotal(rs.getBigDecimal("subtotal"));
+        return it;
+    };
+
+    private final JdbcTemplate jdbc;
+
+    public OrderDao(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    private static LocalDateTime toLocal(Timestamp ts) {
+        return ts == null ? null : ts.toLocalDateTime();
+    }
+
+    public long insert(Order o) {
+        LocalDateTime createdAt = o.getCreatedAt() == null ? LocalDateTime.now() : o.getCreatedAt();
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO orders (order_no, user_id, status, total_amount, receiver_name, receiver_phone, "
+                            + "receiver_address, remark, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, o.getOrderNo());
+            ps.setLong(2, o.getUserId());
+            ps.setString(3, o.getStatus().name());
+            ps.setBigDecimal(4, o.getTotalAmount());
+            ps.setString(5, o.getReceiverName());
+            ps.setString(6, o.getReceiverPhone());
+            ps.setString(7, o.getReceiverAddress());
+            ps.setString(8, o.getRemark());
+            ps.setTimestamp(9, Timestamp.valueOf(createdAt));
+            return ps;
+        }, keyHolder);
+        return keyHolder.getKey().longValue();
+    }
+
+    public void insertItem(OrderItem it) {
+        jdbc.update("INSERT INTO order_items (order_id, product_id, product_name, product_image, price, quantity, subtotal) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                it.getOrderId(), it.getProductId(), it.getProductName(), it.getProductImage(),
+                it.getPrice(), it.getQuantity(), it.getSubtotal());
+    }
+
+    public Optional<Order> findById(long id) {
+        List<Order> list = jdbc.query("SELECT o.*, u.nickname AS user_nickname FROM orders o "
+                + "JOIN users u ON u.id = o.user_id WHERE o.id = ?", MAPPER, id);
+        return list.stream().findFirst();
+    }
+
+    public List<OrderItem> findItems(long orderId) {
+        return jdbc.query("SELECT * FROM order_items WHERE order_id = ? ORDER BY id", ITEM_MAPPER, orderId);
+    }
+}

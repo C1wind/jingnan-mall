@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('结算')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container page-head">
+        <p class="eyebrow">结算</p>
+        <div class="page-head-row">
+            <h1>确认订单</h1>
+            <p class="page-head-meta">填写收货信息并提交订单</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="checkout-layout">
+            <form id="checkoutForm" class="checkout-form" th:action="@{/checkout}" th:object="${form}" method="post">
+                <section class="form-section">
+                    <div class="form-section-head">
+                        <span class="index">01</span>
+                        <h2>收货信息</h2>
+                    </div>
+                    <div class="field-row">
+                        <label class="field">
+                            <span>收货人</span>
+                            <input type="text" th:field="*{receiverName}" placeholder="请输入收货人姓名">
+                            <em class="field-error" th:if="${#fields.hasErrors('receiverName')}" th:errors="*{receiverName}">错误</em>
+                        </label>
+                        <label class="field">
+                            <span>联系电话</span>
+                            <input type="text" th:field="*{receiverPhone}" placeholder="11 位手机号">
+                            <em class="field-error" th:if="${#fields.hasErrors('receiverPhone')}" th:errors="*{receiverPhone}">错误</em>
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span>收货地址</span>
+                        <input type="text" th:field="*{receiverAddress}" placeholder="省 / 市 / 区 / 详细地址">
+                        <em class="field-error" th:if="${#fields.hasErrors('receiverAddress')}" th:errors="*{receiverAddress}">错误</em>
+                    </label>
+                    <label class="field">
+                        <span>订单备注（选填）</span>
+                        <textarea th:field="*{remark}" rows="3" placeholder="如有特殊要求可以写在这里"></textarea>
+                        <em class="field-error" th:if="${#fields.hasErrors('remark')}" th:errors="*{remark}">错误</em>
+                    </label>
+                </section>
+
+                <div class="checkout-actions">
+                    <a class="link-arrow" th:href="@{/cart}"><span>←</span> 返回购物车</a>
+                    <button class="btn" type="submit">提交订单</button>
+                </div>
+            </form>
+
+            <aside class="summary-card checkout-summary">
+                <p class="eyebrow">结算</p>
+                <h2>商品清单</h2>
+                <div class="summary-items">
+                    <div class="summary-item" th:each="it : ${items}">
+                        <img th:src="${it.product.imageUrl}" th:alt="${it.product.name}">
+                        <div>
+                            <p th:text="${it.product.name}">商品</p>
+                            <span th:text="${'× ' + it.quantity}">×1</span>
+                        </div>
+                        <strong>¥<span th:text="${#numbers.formatDecimal(it.subtotal,1,2)}">0.00</span></strong>
+                    </div>
+                </div>
+                <dl class="summary-list">
+                    <div><dt>商品合计</dt><dd>¥<span th:text="${#numbers.formatDecimal(total,1,2)}">0.00</span></dd></div>
+                    <div><dt>运费</dt><dd class="free">包邮</dd></div>
+                </dl>
+                <div class="summary-total">
+                    <span>应付金额</span>
+                    <strong>¥<span th:text="${#numbers.formatDecimal(total,1,2)}">0.00</span></strong>
+                </div>
+                <p class="summary-note">提交后可在确认页查看订单信息。</p>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

@@ -1,0 +1,106 @@
+package com.jingnan.service;
+
+import com.jingnan.common.BusinessException;
+import com.jingnan.common.OrderStatus;
+import com.jingnan.common.ProductStatus;
+import com.jingnan.dao.CartDao;
+import com.jingnan.dao.OrderDao;
+import com.jingnan.dao.ProductDao;
+import com.jingnan.domain.CartItem;
+import com.jingnan.domain.Order;
+import com.jingnan.domain.OrderItem;
+import com.jingnan.domain.Product;
+import com.jingnan.web.form.CheckoutForm;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * 订单业务：从购物车创建订单（扣减库存）。
+ */
+@Service
+public class OrderService {
+
+    private static final DateTimeFormatter ORDER_NO_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
+    private final OrderDao orderDao;
+    private final CartDao cartDao;
+    private final ProductDao productDao;
+
+    public OrderService(OrderDao orderDao, CartDao cartDao, ProductDao productDao) {
+        this.orderDao = orderDao;
+        this.cartDao = cartDao;
+        this.productDao = productDao;
+    }
+
+    /**
+     * 从购物车创建订单。整个过程在一个事务中：
+     * 扣库存 -> 写订单 -> 写明细 -> 清空购物车，任一步失败全部回滚。
+     */
+    @Transactional
+    public long createOrder(long userId, CheckoutForm form) {
+        List<CartItem> items = cartDao.findByUser(userId);
+        if (items.isEmpty()) {
+            throw new BusinessException("购物车是空的，请先挑选商品");
+        }
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (CartItem item : items) {
+            Product product = item.getProduct();
+            if (product.getStatus() != ProductStatus.ON_SALE) {
+                throw new BusinessException("商品「" + product.getName() + "」已下架，请从购物车移除");
+            }
+            int affected = productDao.decreaseStock(product.getId(), item.getQuantity());
+            if (affected == 0) {
+                throw new BusinessException("商品「" + product.getName() + "」库存不足，请调整数量");
+            }
+            total = total.add(product.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+        }
+
+        Order order = new Order();
+        order.setOrderNo(generateOrderNo());
+        order.setUserId(userId);
+        order.setStatus(OrderStatus.PENDING_PAYMENT);
+        order.setTotalAmount(total);
+        order.setReceiverName(form.getReceiverName().trim());
+        order.setReceiverPhone(form.getReceiverPhone().trim());
+        order.setReceiverAddress(form.getReceiverAddress().trim());
+        order.setRemark(form.getRemark() == null ? null : form.getRemark().trim());
+        long orderId = orderDao.insert(order);
+
+        for (CartItem item : items) {
+            OrderItem oi = new OrderItem();
+            oi.setOrderId(orderId);
+            oi.setProductId(item.getProductId());
+            oi.setProductName(item.getProduct().getName());
+            oi.setProductImage(item.getProduct().getImageUrl());
+            oi.setPrice(item.getProduct().getPrice());
+            oi.setQuantity(item.getQuantity());
+            oi.setSubtotal(item.getSubtotal());
+            orderDao.insertItem(oi);
+        }
+        cartDao.clear(userId);
+        return orderId;
+    }
+
+    private String generateOrderNo() {
+        return "JN" + LocalDateTime.now().format(ORDER_NO_FORMAT)
+                + String.format("%03d", ThreadLocalRandom.current().nextInt(1000));
+    }
+
+    /** 读取订单并校验归属（顾客只能看自己的订单） */
+    public Order getOwnedOrder(long orderId, long userId) {
+        Order order = orderDao.findById(orderId)
+                .orElseThrow(() -> new BusinessException("订单不存在"));
+        if (order.getUserId() != userId) {
+            throw new BusinessException("无权查看该订单");
+        }
+        order.setItems(orderDao.findItems(orderId));
+        return order;
+    }
+}

@@ -6,7 +6,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * 注册登录拦截器：购物车需要登录后访问。
+ * 注册登录拦截器：购物车与结算需要登录后访问。
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -20,6 +20,6 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(loginInterceptor)
-                .addPathPatterns("/cart/**");
+                .addPathPatterns("/cart/**", "/checkout/**");
     }
 }
