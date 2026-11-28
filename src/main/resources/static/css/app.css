@@ -1461,6 +1461,106 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 
 .checkout-summary { top: 120px; }
 
+.summary-card .btn + .btn { margin-top: 10px; }
+
+
+/* ---------- 收银台 ---------- */
+
+.pay-card {
+    max-width: 620px;
+    margin: 12px auto 40px;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-2);
+    box-shadow: var(--shadow);
+}
+
+.pay-card-head {
+    padding: 34px 34px 28px;
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+}
+
+.pay-card-head .eyebrow { justify-content: center; color: rgba(245, 241, 232, .5); }
+.pay-card-head .eyebrow::before { display: none; }
+
+.pay-amount {
+    margin-top: 10px;
+    font-family: var(--serif);
+    font-size: 46px;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.pay-amount span { font-size: 46px; }
+
+.pay-order-no { margin-top: 8px; font-size: 11px; letter-spacing: .1em; color: rgba(245, 241, 232, .55); }
+.pay-order-no code { font-family: var(--mono); color: rgba(245, 241, 232, .85); }
+
+.pay-card-body { padding: 30px 34px 26px; }
+
+.pay-label { font-size: 10.5px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; }
+
+.pay-options { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 26px; }
+
+.pay-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+}
+
+.pay-option:hover { border-color: var(--line-strong); background: var(--paper); }
+
+.pay-option:has(input:checked) { border-color: var(--accent); background: #FBF1EC; }
+
+.pay-option input { accent-color: var(--accent); }
+
+.pay-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--serif);
+    font-size: 14px;
+    border-radius: 2px;
+    flex: none;
+}
+
+.pay-option-name { font-size: 13px; }
+.pay-option-note { margin-left: auto; font-size: 10px; color: var(--accent); letter-spacing: .08em; }
+
+.pay-items { border-top: 1px solid var(--line); margin-bottom: 22px; }
+
+.pay-items > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.pay-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.pay-note { margin-top: 18px; font-size: 10.5px; color: var(--muted); line-height: 1.8; }
+
 
 /* ---------- 下单确认 ---------- */
 
@@ -1550,4 +1650,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     .field-row { grid-template-columns: 1fr; }
     .success-item { grid-template-columns: 60px 1fr; }
     .success-item strong { justify-self: start; grid-column: 2; }
+    .pay-card-body { padding: 24px 22px; }
+    .pay-amount, .pay-amount span { font-size: 38px; }
 }

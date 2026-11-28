@@ -6,9 +6,9 @@
 
 <main>
     <div class="container page-head">
-        <p class="eyebrow">下单完成</p>
+        <p class="eyebrow">订单信息</p>
         <div class="page-head-row">
-            <h1 th:text="${order.status.name() == 'PENDING_PAYMENT' ? '订单已创建' : '订单详情'}">订单已创建</h1>
+            <h1 th:text="${order.status.name() == 'PAID' ? '支付成功' : (order.status.name() == 'CANCELLED' ? '订单已取消' : '订单已创建')}">订单已创建</h1>
             <p class="page-head-meta">订单号 <strong th:text="${order.orderNo}">JN20261127000000</strong></p>
         </div>
     </div>
@@ -47,12 +47,14 @@
                         <dt>备注</dt><dd th:text="${order.remark}">备注</dd>
                     </div>
                 </dl>
+                <a class="btn btn-block" th:if="${order.status.name() == 'PENDING_PAYMENT'}"
+                   th:href="@{/orders/{id}/pay(id=${order.id})}">去支付</a>
                 <a class="btn btn-block" th:href="@{/products}">继续购物</a>
                 <form th:if="${order.status.name() == 'PENDING_PAYMENT'}"
                       th:action="@{/checkout/{id}/cancel(id=${order.id})}" method="post">
                     <button class="cancel-link" type="submit">取消订单</button>
                 </form>
-                <p class="summary-note">订单已保存，请核对收货信息。</p>
+                <p class="summary-note" th:text="${order.status.name() == 'PAID' ? '付款已完成，付款确认邮件已生成。' : '订单已保存，请核对收货信息。'}">订单已保存，请核对收货信息。</p>
             </aside>
         </div>
     </div>

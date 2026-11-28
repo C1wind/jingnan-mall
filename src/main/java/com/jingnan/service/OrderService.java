@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * 订单业务：从购物车创建订单（扣减库存）。
+ * 订单业务：从购物车创建订单（扣减库存）、模拟支付、取消（回补库存）。
  */
 @Service
 public class OrderService {
@@ -31,11 +31,13 @@ public class OrderService {
     private final OrderDao orderDao;
     private final CartDao cartDao;
     private final ProductDao productDao;
+    private final MailService mailService;
 
-    public OrderService(OrderDao orderDao, CartDao cartDao, ProductDao productDao) {
+    public OrderService(OrderDao orderDao, CartDao cartDao, ProductDao productDao, MailService mailService) {
         this.orderDao = orderDao;
         this.cartDao = cartDao;
         this.productDao = productDao;
+        this.mailService = mailService;
     }
 
     /**
@@ -102,6 +104,19 @@ public class OrderService {
         }
         order.setItems(orderDao.findItems(orderId));
         return order;
+    }
+
+    /** 模拟支付：待付款 -> 待发货，并生成付款成功邮件 */
+    @Transactional
+    public void pay(long orderId, long userId) {
+        Order order = getOwnedOrder(orderId, userId);
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+            throw new BusinessException("当前订单状态不可支付");
+        }
+        if (orderDao.markPaid(orderId) == 0) {
+            throw new BusinessException("订单状态已变化，请刷新页面后重试");
+        }
+        mailService.sendPaymentMail(getOwnedOrder(orderId, userId));
     }
 
     /** 取消未付款订单并回补库存 */

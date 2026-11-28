@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS orders (
     receiver_address  VARCHAR(200)  NOT NULL COMMENT '收货地址',
     remark            VARCHAR(200)  DEFAULT NULL COMMENT '订单备注',
     created_at        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '下单时间',
+    paid_at           DATETIME      DEFAULT NULL COMMENT '付款时间',
     cancelled_at      DATETIME      DEFAULT NULL COMMENT '取消时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_orders_no (order_no),
@@ -90,5 +91,20 @@ CREATE TABLE IF NOT EXISTS order_items (
     KEY idx_order_items_order (order_id),
     CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '订单明细表';
+
+CREATE TABLE IF NOT EXISTS email_logs (
+    id             BIGINT       NOT NULL AUTO_INCREMENT COMMENT '邮件ID',
+    order_id       BIGINT       NOT NULL COMMENT '关联订单',
+    type           VARCHAR(24)  NOT NULL COMMENT '邮件类型',
+    to_email       VARCHAR(120) NOT NULL COMMENT '收件邮箱',
+    subject        VARCHAR(200) NOT NULL COMMENT '邮件主题',
+    content        TEXT         NOT NULL COMMENT '邮件正文（HTML）',
+    success        TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '是否投递成功',
+    error_message  VARCHAR(255) DEFAULT NULL COMMENT '失败或演示模式说明',
+    created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '生成时间',
+    PRIMARY KEY (id),
+    KEY idx_email_logs_order (order_id, created_at),
+    CONSTRAINT fk_email_logs_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '邮件发送记录表';
 
 

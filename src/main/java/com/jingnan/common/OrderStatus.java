@@ -1,11 +1,12 @@
 package com.jingnan.common;
 
 /**
- * 订单状态：新订单等待付款，未付款订单可以取消。
+ * 订单状态：新订单等待付款，付款后等待发货，未付款订单可以取消。
  */
 public enum OrderStatus {
 
     PENDING_PAYMENT("待付款", "pending"),
+    PAID("待发货", "paid"),
     CANCELLED("已取消", "cancelled");
 
     private final String label;

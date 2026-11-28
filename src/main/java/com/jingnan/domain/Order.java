@@ -23,6 +23,7 @@ public class Order {
     private String receiverAddress;
     private String remark;
     private LocalDateTime createdAt;
+    private LocalDateTime paidAt;
     private LocalDateTime cancelledAt;
     private List<OrderItem> items = new ArrayList<>();
 
@@ -63,6 +64,9 @@ public class Order {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public LocalDateTime getPaidAt() { return paidAt; }
+    public void setPaidAt(LocalDateTime paidAt) { this.paidAt = paidAt; }
 
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
