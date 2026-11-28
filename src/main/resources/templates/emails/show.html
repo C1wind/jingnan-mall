@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('通知邮件')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container breadcrumb">
+        <a th:href="@{/orders}">我的订单</a><span>/</span>
+        <a th:href="@{/orders/{id}(id=${order.id})}" th:text="${order.orderNo}">订单</a><span>/</span>
+        <span class="current">通知邮件</span>
+    </div>
+
+    <div class="container email-page">
+        <div class="email-meta">
+            <div>
+                <p class="eyebrow">邮件预览</p>
+                <h1 th:text="${email.subject}">邮件主题</h1>
+                <p class="page-head-meta">
+                    收件人 <span th:text="${email.toEmail}">—</span>
+                    · <span th:text="${@fmt.dt(email.createdAt)}">—</span>
+                    · <span th:text="${email.success ? '已通过 SMTP 投递' : '演示模式：内容已存档'}">状态</span>
+                </p>
+            </div>
+            <a class="link-arrow" th:href="@{/orders/{id}(id=${order.id})}">返回订单 <span>→</span></a>
+        </div>
+
+        <div class="email-frame" th:utext="${email.content}"></div>
+
+        <p class="email-note">
+            说明：本地演示未配置 SMTP 服务器，邮件正文会完整保存在 email_logs 表中并在此预览；
+            配置 app.mail-enabled=true 与邮箱参数后，同一封邮件会真实投递到收件邮箱。
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

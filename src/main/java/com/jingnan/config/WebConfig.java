@@ -20,6 +20,6 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(loginInterceptor)
-                .addPathPatterns("/cart/**", "/checkout/**", "/orders/**");
+                .addPathPatterns("/cart/**", "/checkout/**", "/orders/**", "/emails/**");
     }
 }

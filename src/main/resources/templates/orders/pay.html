@@ -56,10 +56,10 @@
                 </form>
 
                 <div class="pay-foot">
-                    <form th:action="@{/checkout/{id}/cancel(id=${order.id})}" method="post">
+                    <form th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post">
                         <button class="link-btn danger" type="submit">取消订单</button>
                     </form>
-                    <a class="link-arrow" th:href="@{/checkout/success/{id}(id=${order.id})}">稍后支付，返回订单确认 <span>→</span></a>
+                    <a class="link-arrow" th:href="@{/orders}">稍后支付，查看订单 <span>→</span></a>
                 </div>
                 <p class="pay-note">演示环境：点击「确认支付」即视为支付成功，系统会记录付款时间并生成付款确认邮件。</p>
             </div>

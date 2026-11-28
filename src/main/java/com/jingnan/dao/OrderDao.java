@@ -103,6 +103,30 @@ public class OrderDao {
         return jdbc.query("SELECT * FROM order_items WHERE order_id = ? ORDER BY id", ITEM_MAPPER, orderId);
     }
 
+    /** 某位顾客的订单，可按状态筛选并按时间倒序分页 */
+    public List<Order> findByUser(long userId, String status, int offset, int limit) {
+        if (status == null) {
+            return jdbc.query("SELECT o.*, u.nickname AS user_nickname FROM orders o "
+                    + "JOIN users u ON u.id = o.user_id WHERE o.user_id = ? "
+                    + "ORDER BY o.id DESC LIMIT ? OFFSET ?", MAPPER, userId, limit, offset);
+        }
+        return jdbc.query("SELECT o.*, u.nickname AS user_nickname FROM orders o "
+                + "JOIN users u ON u.id = o.user_id WHERE o.user_id = ? AND o.status = ? "
+                + "ORDER BY o.id DESC LIMIT ? OFFSET ?", MAPPER, userId, status, limit, offset);
+    }
+
+    /** 某位顾客的订单数量，status 为 null 时统计全部 */
+    public int countByUser(long userId, String status) {
+        Integer count;
+        if (status == null) {
+            count = jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = ?", Integer.class, userId);
+        } else {
+            count = jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE user_id = ? AND status = ?",
+                    Integer.class, userId, status);
+        }
+        return count == null ? 0 : count;
+    }
+
     /** 取消待付款订单，返回受影响行数；0 表示状态已变化。 */
     public int markCancelled(long id) {
         return jdbc.update("UPDATE orders SET status = 'CANCELLED', cancelled_at = NOW() "

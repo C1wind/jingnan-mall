@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的订单')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container page-head">
+        <p class="eyebrow">订单记录</p>
+        <div class="page-head-row">
+            <h1>我的订单</h1>
+            <p class="page-head-meta">共 <strong th:text="${statusCounts['ALL']}">0</strong> 笔订单</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="status-tabs">
+            <a th:href="@{/orders}" th:classappend="${status == null ? ' active' : ''}">
+                全部 <span th:text="${statusCounts['ALL']}">0</span>
+            </a>
+            <a th:each="s : ${statuses}" th:href="@{/orders(status=${s.name()})}"
+               th:classappend="${status != null and status == s.name() ? ' active' : ''}">
+                <span th:text="${s.label}">状态</span>
+                <span th:text="${statusCounts[s.name()]}">0</span>
+            </a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(orders)}">
+            <p class="empty-mark">∅</p>
+            <h3>还没有订单</h3>
+            <p>挑一件喜欢的物件，开始第一笔订单。</p>
+            <a class="btn" th:href="@{/products}">去逛逛</a>
+        </div>
+
+        <div class="order-list" th:if="${!#lists.isEmpty(orders)}">
+            <article class="order-card" th:each="o : ${orders}">
+                <header class="order-card-head">
+                    <div class="order-head-left">
+                        <span class="order-no" th:text="${o.orderNo}">JN2026</span>
+                        <span class="order-date" th:text="${@fmt.dt(o.createdAt)}">2026-01-01</span>
+                    </div>
+                    <span class="chip" th:classappend="${'chip-' + o.status.css}" th:text="${o.status.label}">状态</span>
+                </header>
+                <div class="order-card-body">
+                    <div class="order-thumbs">
+                        <img th:each="it, st : ${o.items}" th:if="${st.index < 4}"
+                             th:src="${it.productImage}" th:alt="${it.productName}">
+                        <span class="order-more" th:if="${#lists.size(o.items) > 4}"
+                              th:text="${'+' + (#lists.size(o.items) - 4)}">+1</span>
+                    </div>
+                    <div class="order-desc">
+                        <p th:text="${o.items[0].productName + (#lists.size(o.items) > 1 ? ' 等 ' + #lists.size(o.items) + ' 种商品' : '')}">商品</p>
+                        <p class="muted" th:text="${'共 ' + o.totalQuantity + ' 件 · 收货人 ' + o.receiverName}">共 1 件</p>
+                    </div>
+                    <div class="order-amount">
+                        <span class="unit-label">实付</span>
+                        <strong>¥<span th:text="${#numbers.formatDecimal(o.totalAmount,1,2)}">0.00</span></strong>
+                    </div>
+                </div>
+                <footer class="order-card-foot">
+                    <a class="link-arrow" th:href="@{/orders/{id}(id=${o.id})}">查看详情 <span>→</span></a>
+                    <div class="order-actions">
+                        <a class="btn btn-sm" th:if="${o.status.name() == 'PENDING_PAYMENT'}"
+                           th:href="@{/orders/{id}/pay(id=${o.id})}">去支付</a>
+                        <form th:if="${o.status.name() == 'PENDING_PAYMENT'}"
+                              th:action="@{/orders/{id}/cancel(id=${o.id})}" method="post">
+                            <button class="link-btn" type="submit">取消订单</button>
+                        </form>
+                    </div>
+                </footer>
+            </article>
+        </div>
+
+        <nav class="pagination" th:if="${totalPages > 1}" aria-label="分页">
+            <a th:if="${page > 1}"
+               th:href="@{/orders(status=${status}, page=${page - 1})}">上一页</a>
+            <a th:each="i : ${#numbers.sequence(1, totalPages)}"
+               th:href="@{/orders(status=${status}, page=${i})}"
+               th:classappend="${i == page ? ' active' : ''}" th:text="${i}">1</a>
+            <a th:if="${page < totalPages}"
+               th:href="@{/orders(status=${status}, page=${page + 1})}">下一页</a>
+        </nav>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

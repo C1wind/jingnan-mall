@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('订单详情')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="container breadcrumb">
+        <a th:href="@{/}">首页</a><span>/</span>
+        <a th:href="@{/orders}">我的订单</a><span>/</span>
+        <span class="current" th:text="${order.orderNo}">订单号</span>
+    </div>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="order-detail-head">
+            <div>
+                <p class="eyebrow">订单详情</p>
+                <h1>
+                    订单 <span th:text="${order.orderNo}">JN2026</span>
+                    <span class="chip" th:classappend="${'chip-' + order.status.css}" th:text="${order.status.label}">状态</span>
+                </h1>
+                <p class="page-head-meta">下单时间 <span th:text="${@fmt.dt(order.createdAt)}">—</span></p>
+            </div>
+            <div class="order-actions">
+                <a class="btn btn-sm btn-ghost" th:if="${order.status.name() == 'PENDING_PAYMENT'}"
+                   th:href="@{/orders/{id}/pay(id=${order.id})}">去支付</a>
+                <form th:if="${order.status.name() == 'PENDING_PAYMENT'}"
+                      th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post">
+                    <button class="link-btn" type="submit">取消订单</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="cancel-banner" th:if="${order.status.name() == 'CANCELLED'}">
+            该订单已于 <span th:text="${@fmt.dt(order.cancelledAt)}">—</span> 取消，库存已回补。如需购买请重新下单。
+        </div>
+
+        <section class="timeline" th:if="${order.status.name() != 'CANCELLED'}">
+            <div class="timeline-step done">
+                <span class="dot"></span>
+                <div><strong>提交订单</strong><em th:text="${@fmt.dt(order.createdAt)}">—</em></div>
+            </div>
+            <div class="timeline-step" th:classappend="${order.paidAt != null ? ' done' : ''}">
+                <span class="dot"></span>
+                <div><strong>完成付款</strong><em th:text="${@fmt.dt(order.paidAt)}">—</em></div>
+            </div>
+        </section>
+
+        <div class="order-detail-grid">
+            <section class="detail-panel">
+                <div class="form-section-head">
+                    <span class="index">01</span>
+                    <h2>商品明细</h2>
+                </div>
+                <table class="data-table">
+                    <thead>
+                    <tr><th>商品</th><th>单价</th><th>数量</th><th class="right">小计</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="it : ${order.items}">
+                        <td>
+                            <div class="table-product">
+                                <img th:src="${it.productImage}" th:alt="${it.productName}">
+                                <div>
+                                    <a th:if="${it.productId != null}" th:href="@{/products/{id}(id=${it.productId})}"
+                                       th:text="${it.productName}">商品</a>
+                                    <span th:if="${it.productId == null}" th:text="${it.productName}">商品</span>
+                                    <em>商品快照，价格按下单时计算</em>
+                                </div>
+                            </div>
+                        </td>
+                        <td>¥<span th:text="${#numbers.formatDecimal(it.price,1,2)}">0.00</span></td>
+                        <td th:text="${it.quantity}">1</td>
+                        <td class="right">¥<span th:text="${#numbers.formatDecimal(it.subtotal,1,2)}">0.00</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="order-total-row">
+                    <span>订单合计</span>
+                    <strong>¥<span th:text="${#numbers.formatDecimal(order.totalAmount,1,2)}">0.00</span></strong>
+                </div>
+            </section>
+
+            <aside class="detail-side">
+                <section class="detail-panel">
+                    <div class="form-section-head">
+                        <span class="index">02</span>
+                        <h2>收货信息</h2>
+                    </div>
+                    <dl class="info-list">
+                        <div><dt>收货人</dt><dd th:text="${order.receiverName}">—</dd></div>
+                        <div><dt>联系电话</dt><dd th:text="${order.receiverPhone}">—</dd></div>
+                        <div><dt>收货地址</dt><dd th:text="${order.receiverAddress}">—</dd></div>
+                        <div th:if="${order.remark != null}"><dt>订单备注</dt><dd th:text="${order.remark}">—</dd></div>
+                    </dl>
+                </section>
+
+                <section class="detail-panel">
+                    <div class="form-section-head">
+                        <span class="index">03</span>
+                        <h2>通知邮件</h2>
+                    </div>
+                    <p class="muted small" th:if="${#lists.isEmpty(emails)}">
+                        暂无邮件。付款成功时会自动生成通知邮件。
+                    </p>
+                    <div class="email-row" th:each="e : ${emails}">
+                        <div class="email-row-main">
+                            <strong th:text="${e.subject}">邮件主题</strong>
+                            <span th:text="${'付款成功通知 · ' + @fmt.dt(e.createdAt)}">类型</span>
+                        </div>
+                        <span class="email-state" th:classappend="${e.success ? 'sent' : 'stored'}"
+                              th:text="${e.success ? '已投递' : '已生成'}">已生成</span>
+                        <a class="link-arrow" th:href="@{/emails/{id}(id=${e.id})}">预览 <span>→</span></a>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
