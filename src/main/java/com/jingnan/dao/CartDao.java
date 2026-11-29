@@ -91,6 +91,11 @@ public class CartDao {
                 Integer.class, userId);
         return n == null ? 0 : n;
     }
+
+    /** 商品下架或删除时，同步清理所有用户购物车中的该商品 */
+    public void deleteByProduct(long productId) {
+        jdbc.update("DELETE FROM cart_items WHERE product_id = ?", productId);
+    }
 }
 
 

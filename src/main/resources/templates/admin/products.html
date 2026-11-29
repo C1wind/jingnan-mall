@@ -15,6 +15,7 @@
                        placeholder="搜索商品名称 / 副标题">
                 <button class="search-btn" type="submit">搜索</button>
             </form>
+            <a class="btn" th:href="@{/admin/products/new}">＋ 新增商品</a>
         </div>
 
         <section class="admin-panel">
@@ -28,6 +29,7 @@
                     <th>库存</th>
                     <th>销量</th>
                     <th>状态</th>
+                    <th class="right">操作</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -53,10 +55,19 @@
                         <span class="chip" th:classappend="${p.status.name() == 'ON_SALE' ? 'chip-on' : 'chip-off'}"
                               th:text="${p.status.label}">在售</span>
                     </td>
+                    <td class="right">
+                        <div class="row-actions">
+                            <a class="link-btn" th:href="@{/admin/products/{id}/edit(id=${p.id})}">编辑</a>
+                            <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post"
+                                  class="js-confirm" th:attr="data-confirm=${'确定删除「' + p.name + '」吗？该操作不可恢复，购物车中的该商品也会被移除。'}">
+                                <button class="link-btn danger" type="submit">删除</button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>
                 </tbody>
             </table>
-            <p class="muted small" th:if="${#lists.isEmpty(products)}">没有找到商品。试试清空关键词。</p>
+            <p class="muted small" th:if="${#lists.isEmpty(products)}">没有找到商品。试试清空关键词，或新增一件商品。</p>
         </section>
     </div>
 </div>

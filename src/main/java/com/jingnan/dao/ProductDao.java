@@ -144,6 +144,17 @@ public class ProductDao {
         return keyHolder.getKey().longValue();
     }
 
+    public int update(Product p) {
+        return jdbc.update("UPDATE products SET category_id = ?, name = ?, subtitle = ?, description = ?, price = ?, "
+                        + "original_price = ?, stock = ?, image_url = ?, badge = ?, status = ? WHERE id = ?",
+                p.getCategoryId(), p.getName(), p.getSubtitle(), p.getDescription(), p.getPrice(),
+                p.getOriginalPrice(), p.getStock(), p.getImageUrl(), p.getBadge(), p.getStatus().name(), p.getId());
+    }
+
+    public int delete(long id) {
+        return jdbc.update("DELETE FROM products WHERE id = ?", id);
+    }
+
     public long countOnSale() {
         Long n = jdbc.queryForObject("SELECT COUNT(*) FROM products WHERE status = 'ON_SALE'", Long.class);
         return n == null ? 0 : n;

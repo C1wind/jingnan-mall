@@ -17,6 +17,16 @@
         });
     });
 
+    // 危险操作二次确认
+    document.querySelectorAll('form.js-confirm').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            var message = form.getAttribute('data-confirm') || '确定执行该操作吗？';
+            if (!window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
+
     // 图片加载失败时保留版式，不显示破图
     document.querySelectorAll('img').forEach(function (img) {
         img.addEventListener('error', function () {

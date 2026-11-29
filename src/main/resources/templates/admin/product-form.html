@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${editing ? '编辑商品' : '新增商品'})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('products')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/admin :: topbar(${editing ? '编辑商品' : '新增商品'}, '商品信息会实时反映到前台目录')}"></div>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="admin-breadcrumb">
+            <a th:href="@{/admin/products}">商品目录</a><span>/</span>
+            <span th:text="${editing ? '编辑 #' + product.id : '新增商品'}">编辑</span>
+        </div>
+
+        <form class="admin-form"
+              th:action="${editing} ? @{/admin/products/{id}(id=${product.id})} : @{/admin/products}"
+              th:object="${form}" method="post">
+            <div class="admin-form-grid">
+                <section class="admin-panel">
+                    <div class="panel-head"><h2>基本信息</h2></div>
+                    <label class="field">
+                        <span>商品名称</span>
+                        <input type="text" th:field="*{name}" placeholder="例如：折光 · 玻璃冷水壶">
+                        <em class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">错误</em>
+                    </label>
+                    <label class="field">
+                        <span>副标题</span>
+                        <input type="text" th:field="*{subtitle}" placeholder="一句话卖点">
+                        <em class="field-error" th:if="${#fields.hasErrors('subtitle')}" th:errors="*{subtitle}">错误</em>
+                    </label>
+                    <label class="field">
+                        <span>商品描述</span>
+                        <textarea th:field="*{description}" rows="8" placeholder="介绍材质、尺寸、使用场景…"></textarea>
+                    </label>
+                    <label class="field">
+                        <span>商品图片地址</span>
+                        <input type="text" th:field="*{imageUrl}" placeholder="/images/products/xxx.jpg">
+                        <em class="field-error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}">错误</em>
+                    </label>
+                    <div class="image-preview" th:if="${form.imageUrl != null and !form.imageUrl.isBlank()}">
+                        <img th:src="${form.imageUrl}" alt="商品图片预览">
+                        <span>图片预览</span>
+                    </div>
+                </section>
+
+                <section class="admin-panel">
+                    <div class="panel-head"><h2>价格与库存</h2></div>
+                    <label class="field">
+                        <span>分类</span>
+                        <select th:field="*{categoryId}">
+                            <option value="">请选择分类</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">分类</option>
+                        </select>
+                        <em class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">错误</em>
+                    </label>
+                    <div class="field-row">
+                        <label class="field">
+                            <span>售价（元）</span>
+                            <input type="number" step="0.01" min="0.01" th:field="*{price}" placeholder="0.00">
+                            <em class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">错误</em>
+                        </label>
+                        <label class="field">
+                            <span>划线价（元）</span>
+                            <input type="number" step="0.01" min="0.01" th:field="*{originalPrice}" placeholder="选填">
+                            <em class="field-error" th:if="${#fields.hasErrors('originalPrice')}" th:errors="*{originalPrice}">错误</em>
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span>库存（件）</span>
+                        <input type="number" min="0" th:field="*{stock}" placeholder="0">
+                        <em class="field-error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}">错误</em>
+                    </label>
+                    <div class="field-row">
+                        <label class="field">
+                            <span>角标</span>
+                            <input type="text" th:field="*{badge}" placeholder="新品 / 热销，可留空">
+                        </label>
+                        <label class="field">
+                            <span>状态</span>
+                            <select th:field="*{status}">
+                                <option value="ON_SALE">在售</option>
+                                <option value="OFF_SHELF">已下架</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="form-hint">下架商品不会在前台展示，并会从所有用户购物车中移除。</p>
+                </section>
+            </div>
+
+            <div class="admin-form-actions">
+                <a class="link-arrow" th:href="@{/admin/products}"><span>←</span> 返回列表</a>
+                <button class="btn" type="submit" th:text="${editing ? '保存修改' : '创建商品'}">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
