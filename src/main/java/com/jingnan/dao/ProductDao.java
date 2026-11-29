@@ -109,6 +109,18 @@ public class ProductDao {
                 + "WHERE p.status = 'ON_SALE' ORDER BY p.id DESC LIMIT ?", MAPPER, limit);
     }
 
+    /** 后台商品列表（包含下架商品），可按关键词过滤 */
+    public List<Product> findAllForAdmin(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return jdbc.query("SELECT p.*, c.name AS category_name FROM products p "
+                    + "JOIN categories c ON c.id = p.category_id ORDER BY p.id DESC", MAPPER);
+        }
+        String like = "%" + keyword.trim() + "%";
+        return jdbc.query("SELECT p.*, c.name AS category_name FROM products p "
+                + "JOIN categories c ON c.id = p.category_id "
+                + "WHERE p.name LIKE ? OR p.subtitle LIKE ? ORDER BY p.id DESC", MAPPER, like, like);
+    }
+
     public long insert(Product p) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {

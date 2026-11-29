@@ -45,6 +45,9 @@ public class AuthController {
         try {
             User user = authService.login(username.trim(), password);
             LoginInterceptor.login(session, user);
+            if (user.isAdmin()) {
+                return "redirect:" + safeRedirect(redirect, "/admin");
+            }
             return "redirect:" + safeRedirect(redirect, "/");
         } catch (BusinessException e) {
             model.addAttribute("error", e.getMessage());

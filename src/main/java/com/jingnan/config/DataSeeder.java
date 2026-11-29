@@ -61,20 +61,28 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedUsers() {
-        if (userDao.count() > 0) {
-            return;
+        if (userDao.findByUsername("admin").isEmpty()) {
+            User admin = new User();
+            admin.setUsername("admin");
+            admin.setPassword(passwordEncoder.encode("admin123"));
+            admin.setNickname("店铺管理员");
+            admin.setEmail("admin@jingnan.store");
+            admin.setPhone("13800138000");
+            admin.setRole("ADMIN");
+            userDao.insert(admin);
+            log.info("已创建后台管理员账号：admin/admin123");
         }
-
-
-        User customer = new User();
-        customer.setUsername("demo");
-        customer.setPassword(passwordEncoder.encode("123456"));
-        customer.setNickname("小满");
-        customer.setEmail("demo@example.com");
-        customer.setPhone("13800138000");
-        customer.setRole("CUSTOMER");
-        userDao.insert(customer);
-        log.info("已创建测试账号：demo/123456");
+        if (userDao.findByUsername("demo").isEmpty()) {
+            User customer = new User();
+            customer.setUsername("demo");
+            customer.setPassword(passwordEncoder.encode("123456"));
+            customer.setNickname("小满");
+            customer.setEmail("demo@example.com");
+            customer.setPhone("13800138000");
+            customer.setRole("CUSTOMER");
+            userDao.insert(customer);
+            log.info("已创建测试账号：demo/123456");
+        }
     }
 
     private void seedCategories() {
