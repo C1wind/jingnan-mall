@@ -39,6 +39,7 @@ public class OrderDao {
         o.setCreatedAt(toLocal(rs.getTimestamp("created_at")));
         o.setPaidAt(toLocal(rs.getTimestamp("paid_at")));
         o.setShippedAt(toLocal(rs.getTimestamp("shipped_at")));
+        o.setCompletedAt(toLocal(rs.getTimestamp("completed_at")));
         o.setCancelledAt(toLocal(rs.getTimestamp("cancelled_at")));
         return o;
     };
@@ -179,5 +180,11 @@ public class OrderDao {
     public int markShipped(long id, String trackingNo) {
         return jdbc.update("UPDATE orders SET status = 'SHIPPED', shipped_at = NOW(), tracking_no = ? "
                 + "WHERE id = ? AND status = 'PAID'", trackingNo, id);
+    }
+
+    /** 确认收货：已发货 -> 已完成；0 表示状态已变化。 */
+    public int markCompleted(long id) {
+        return jdbc.update("UPDATE orders SET status = 'COMPLETED', completed_at = NOW() "
+                + "WHERE id = ? AND status = 'SHIPPED'", id);
     }
 }

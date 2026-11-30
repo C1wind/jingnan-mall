@@ -30,6 +30,10 @@
                       th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post">
                     <button class="link-btn" type="submit">取消订单</button>
                 </form>
+                <form th:if="${order.status.name() == 'SHIPPED'}"
+                      th:action="@{/orders/{id}/confirm(id=${order.id})}" method="post">
+                    <button class="btn btn-sm" type="submit">确认收货</button>
+                </form>
             </div>
         </div>
 
@@ -49,6 +53,10 @@
             <div class="timeline-step" th:classappend="${order.shippedAt != null ? ' done' : ''}">
                 <span class="dot"></span>
                 <div><strong>商品发出</strong><em th:text="${@fmt.dt(order.shippedAt)}">—</em></div>
+            </div>
+            <div class="timeline-step" th:classappend="${order.completedAt != null ? ' done' : ''}">
+                <span class="dot"></span>
+                <div><strong>交易完成</strong><em th:text="${@fmt.dt(order.completedAt)}">—</em></div>
             </div>
         </section>
 

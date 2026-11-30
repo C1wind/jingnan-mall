@@ -112,6 +112,17 @@ public class OrderController {
         return "redirect:/orders/" + id;
     }
 
+    @PostMapping("/orders/{id}/confirm")
+    public String confirm(@PathVariable long id, HttpSession session, RedirectAttributes redirectAttributes) {
+        try {
+            orderService.confirm(id, LoginInterceptor.uid(session));
+            redirectAttributes.addFlashAttribute("ok", "已确认收货，感谢您的购买");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/orders/" + id;
+    }
+
     /** 通知邮件预览：邮件正文同时存档在数据库中，未配置 SMTP 时也可查看 */
     @GetMapping("/emails/{id}")
     public String emailPreview(@PathVariable long id, HttpSession session, Model model) {

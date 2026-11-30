@@ -68,6 +68,10 @@
                               th:action="@{/orders/{id}/cancel(id=${o.id})}" method="post">
                             <button class="link-btn" type="submit">取消订单</button>
                         </form>
+                        <form th:if="${o.status.name() == 'SHIPPED'}"
+                              th:action="@{/orders/{id}/confirm(id=${o.id})}" method="post">
+                            <button class="btn btn-sm" type="submit">确认收货</button>
+                        </form>
                     </div>
                 </footer>
             </article>

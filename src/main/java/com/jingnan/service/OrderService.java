@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * 订单业务：从购物车创建订单（扣减库存）、模拟支付、取消（回补库存）与后台发货。
+ * 订单业务：从购物车创建订单（扣减库存）、模拟支付、取消（回补库存）、后台发货与确认收货。
  */
 @Service
 public class OrderService {
@@ -146,6 +146,18 @@ public class OrderService {
             throw new BusinessException("订单状态已变化，请刷新页面后重试");
         }
         mailService.sendShippedMail(getOrder(orderId));
+    }
+
+    /** 确认收货：已发货 -> 已完成 */
+    @Transactional
+    public void confirm(long orderId, long userId) {
+        Order order = getOwnedOrder(orderId, userId);
+        if (order.getStatus() != OrderStatus.SHIPPED) {
+            throw new BusinessException("只有已发货订单可以确认收货");
+        }
+        if (orderDao.markCompleted(orderId) == 0) {
+            throw new BusinessException("订单状态已变化，请刷新页面后重试");
+        }
     }
 
     /** 后台取消未付款订单并回补库存 */

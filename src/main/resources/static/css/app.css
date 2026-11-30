@@ -1773,7 +1773,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 
 .timeline {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0;
     margin: 28px 0 32px;
     padding: 24px;
@@ -1955,6 +1955,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .chip-pending { color: #9A6A22; border-color: #E4CFA9; background: #FBF4E4; }
 .chip-paid { color: #3E5C76; border-color: #B9CBDA; background: #EEF4F8; }
 .chip-shipped { color: #4A5344; border-color: #C6CEBD; background: #F1F4EC; }
+.chip-completed { color: #2F6B4F; border-color: #AFCDBB; background: #EDF5EF; }
 .chip-cancelled { color: #8C8578; border-color: var(--line-strong); background: #F2EEE5; }
 
 
@@ -2215,6 +2216,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     .checkout-layout, .success-layout { grid-template-columns: 1fr; gap: 32px; }
     .checkout-summary { top: auto; }
     .order-detail-grid { grid-template-columns: 1fr; }
+    .timeline { grid-template-columns: repeat(2, 1fr); gap: 20px 0; }
+    .timeline-step:nth-child(2)::after { display: none; }
     .admin-shell { grid-template-columns: 1fr; }
     .admin-sidebar {
         position: static;

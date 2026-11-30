@@ -26,6 +26,7 @@ public class Order {
     private LocalDateTime createdAt;
     private LocalDateTime paidAt;
     private LocalDateTime shippedAt;
+    private LocalDateTime completedAt;
     private LocalDateTime cancelledAt;
     private List<OrderItem> items = new ArrayList<>();
 
@@ -75,6 +76,9 @@ public class Order {
 
     public LocalDateTime getShippedAt() { return shippedAt; }
     public void setShippedAt(LocalDateTime shippedAt) { this.shippedAt = shippedAt; }
+
+    public LocalDateTime getCompletedAt() { return completedAt; }
+    public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
 
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
