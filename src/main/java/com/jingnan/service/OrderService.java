@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * 订单业务：从购物车创建订单（扣减库存）、模拟支付、取消（回补库存）。
+ * 订单业务：从购物车创建订单（扣减库存）、模拟支付、取消（回补库存）与后台发货。
  */
 @Service
 public class OrderService {
@@ -129,6 +129,46 @@ public class OrderService {
         if (orderDao.markCancelled(orderId) == 0) {
             throw new BusinessException("订单状态已变化，请刷新页面后重试");
         }
+        restoreStock(order);
+    }
+
+    /** 后台发货：待发货 -> 已发货，并生成发货通知邮件 */
+    @Transactional
+    public void ship(long orderId, String trackingNo) {
+        if (trackingNo == null || trackingNo.isBlank()) {
+            throw new BusinessException("请填写快递单号");
+        }
+        Order order = getOrder(orderId);
+        if (order.getStatus() != OrderStatus.PAID) {
+            throw new BusinessException("只有待发货订单可以发货");
+        }
+        if (orderDao.markShipped(orderId, trackingNo.trim()) == 0) {
+            throw new BusinessException("订单状态已变化，请刷新页面后重试");
+        }
+        mailService.sendShippedMail(getOrder(orderId));
+    }
+
+    /** 后台取消未付款订单并回补库存 */
+    @Transactional
+    public void adminCancel(long orderId) {
+        Order order = getOrder(orderId);
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+            throw new BusinessException("只有待付款订单可以取消");
+        }
+        if (orderDao.markCancelled(orderId) == 0) {
+            throw new BusinessException("订单状态已变化，请刷新页面后重试");
+        }
+        restoreStock(order);
+    }
+
+    private Order getOrder(long orderId) {
+        Order order = orderDao.findById(orderId)
+                .orElseThrow(() -> new BusinessException("订单不存在"));
+        order.setItems(orderDao.findItems(orderId));
+        return order;
+    }
+
+    private void restoreStock(Order order) {
         for (OrderItem item : order.getItems()) {
             if (item.getProductId() != null) {
                 productDao.increaseStock(item.getProductId(), item.getQuantity());

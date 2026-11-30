@@ -13,6 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,8 +35,10 @@ public class OrderDao {
         o.setReceiverPhone(rs.getString("receiver_phone"));
         o.setReceiverAddress(rs.getString("receiver_address"));
         o.setRemark(rs.getString("remark"));
+        o.setTrackingNo(rs.getString("tracking_no"));
         o.setCreatedAt(toLocal(rs.getTimestamp("created_at")));
         o.setPaidAt(toLocal(rs.getTimestamp("paid_at")));
+        o.setShippedAt(toLocal(rs.getTimestamp("shipped_at")));
         o.setCancelledAt(toLocal(rs.getTimestamp("cancelled_at")));
         return o;
     };
@@ -127,6 +130,39 @@ public class OrderDao {
         return count == null ? 0 : count;
     }
 
+    /** 后台订单检索：按状态、订单号 / 收货人 / 手机号过滤 */
+    public List<Order> search(String status, String keyword, int offset, int limit) {
+        List<Object> args = new ArrayList<>();
+        String sql = buildSearchSql(status, keyword, args) + " ORDER BY o.created_at DESC, o.id DESC LIMIT ? OFFSET ?";
+        args.add(limit);
+        args.add(offset);
+        return jdbc.query(sql, MAPPER, args.toArray());
+    }
+
+    public int countSearch(String status, String keyword) {
+        List<Object> args = new ArrayList<>();
+        String sql = "SELECT COUNT(*) FROM (" + buildSearchSql(status, keyword, args) + ") t";
+        Integer count = jdbc.queryForObject(sql, Integer.class, args.toArray());
+        return count == null ? 0 : count;
+    }
+
+    private String buildSearchSql(String status, String keyword, List<Object> args) {
+        StringBuilder sql = new StringBuilder("SELECT o.*, u.nickname AS user_nickname FROM orders o "
+                + "JOIN users u ON u.id = o.user_id WHERE 1 = 1");
+        if (status != null && !status.isBlank()) {
+            sql.append(" AND o.status = ?");
+            args.add(status);
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            sql.append(" AND (o.order_no LIKE ? OR o.receiver_name LIKE ? OR o.receiver_phone LIKE ?)");
+            String like = "%" + keyword.trim() + "%";
+            args.add(like);
+            args.add(like);
+            args.add(like);
+        }
+        return sql.toString();
+    }
+
     /** 取消待付款订单，返回受影响行数；0 表示状态已变化。 */
     public int markCancelled(long id) {
         return jdbc.update("UPDATE orders SET status = 'CANCELLED', cancelled_at = NOW() "
@@ -137,5 +173,11 @@ public class OrderDao {
     public int markPaid(long id) {
         return jdbc.update("UPDATE orders SET status = 'PAID', paid_at = NOW() "
                 + "WHERE id = ? AND status = 'PENDING_PAYMENT'", id);
+    }
+
+    /** 发货：待发货 -> 已发货，记录快递单号；0 表示状态已变化。 */
+    public int markShipped(long id, String trackingNo) {
+        return jdbc.update("UPDATE orders SET status = 'SHIPPED', shipped_at = NOW(), tracking_no = ? "
+                + "WHERE id = ? AND status = 'PAID'", trackingNo, id);
     }
 }

@@ -22,8 +22,10 @@ public class Order {
     private String receiverPhone;
     private String receiverAddress;
     private String remark;
+    private String trackingNo;
     private LocalDateTime createdAt;
     private LocalDateTime paidAt;
+    private LocalDateTime shippedAt;
     private LocalDateTime cancelledAt;
     private List<OrderItem> items = new ArrayList<>();
 
@@ -62,11 +64,17 @@ public class Order {
     public String getRemark() { return remark; }
     public void setRemark(String remark) { this.remark = remark; }
 
+    public String getTrackingNo() { return trackingNo; }
+    public void setTrackingNo(String trackingNo) { this.trackingNo = trackingNo; }
+
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
     public LocalDateTime getPaidAt() { return paidAt; }
     public void setPaidAt(LocalDateTime paidAt) { this.paidAt = paidAt; }
+
+    public LocalDateTime getShippedAt() { return shippedAt; }
+    public void setShippedAt(LocalDateTime shippedAt) { this.shippedAt = shippedAt; }
 
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }

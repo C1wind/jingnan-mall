@@ -19,6 +19,10 @@ public class EmailLog {
     private String errorMessage;
     private LocalDateTime createdAt;
 
+    public String getTypeLabel() {
+        return "PAYMENT".equals(type) ? "付款成功通知" : "发货通知";
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

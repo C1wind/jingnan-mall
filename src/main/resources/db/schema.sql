@@ -70,6 +70,8 @@ CREATE TABLE IF NOT EXISTS orders (
     remark            VARCHAR(200)  DEFAULT NULL COMMENT '订单备注',
     created_at        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '下单时间',
     paid_at           DATETIME      DEFAULT NULL COMMENT '付款时间',
+    shipped_at        DATETIME      DEFAULT NULL COMMENT '发货时间',
+    tracking_no       VARCHAR(64)   DEFAULT NULL COMMENT '快递单号',
     cancelled_at      DATETIME      DEFAULT NULL COMMENT '取消时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_orders_no (order_no),

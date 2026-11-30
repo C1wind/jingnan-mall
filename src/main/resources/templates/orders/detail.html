@@ -46,6 +46,10 @@
                 <span class="dot"></span>
                 <div><strong>完成付款</strong><em th:text="${@fmt.dt(order.paidAt)}">—</em></div>
             </div>
+            <div class="timeline-step" th:classappend="${order.shippedAt != null ? ' done' : ''}">
+                <span class="dot"></span>
+                <div><strong>商品发出</strong><em th:text="${@fmt.dt(order.shippedAt)}">—</em></div>
+            </div>
         </section>
 
         <div class="order-detail-grid">
@@ -94,6 +98,7 @@
                         <div><dt>联系电话</dt><dd th:text="${order.receiverPhone}">—</dd></div>
                         <div><dt>收货地址</dt><dd th:text="${order.receiverAddress}">—</dd></div>
                         <div th:if="${order.remark != null}"><dt>订单备注</dt><dd th:text="${order.remark}">—</dd></div>
+                        <div th:if="${order.trackingNo != null}"><dt>快递单号</dt><dd th:text="${order.trackingNo}">—</dd></div>
                     </dl>
                 </section>
 
@@ -103,12 +108,12 @@
                         <h2>通知邮件</h2>
                     </div>
                     <p class="muted small" th:if="${#lists.isEmpty(emails)}">
-                        暂无邮件。付款成功时会自动生成通知邮件。
+                        暂无邮件。付款成功与发货时会自动生成通知邮件。
                     </p>
                     <div class="email-row" th:each="e : ${emails}">
                         <div class="email-row-main">
                             <strong th:text="${e.subject}">邮件主题</strong>
-                            <span th:text="${'付款成功通知 · ' + @fmt.dt(e.createdAt)}">类型</span>
+                            <span th:text="${e.typeLabel + ' · ' + @fmt.dt(e.createdAt)}">类型</span>
                         </div>
                         <span class="email-state" th:classappend="${e.success ? 'sent' : 'stored'}"
                               th:text="${e.success ? '已投递' : '已生成'}">已生成</span>

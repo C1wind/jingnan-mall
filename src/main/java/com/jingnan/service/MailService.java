@@ -49,8 +49,18 @@ public class MailService {
     public void sendPaymentMail(Order order) {
         String subject = "【京南百货】订单 " + order.getOrderNo() + " 付款成功";
         String body = buildHtml(order, "付款成功，正在备货",
-                "我们已收到您支付的 ¥" + money(order.getTotalAmount()) + "，商品正在打包，感谢您在京南百货购物。");
+                "我们已收到您支付的 ¥" + money(order.getTotalAmount()) + "，商品正在打包，感谢您在京南百货购物。",
+                null);
         deliver(order, "PAYMENT", subject, body);
+    }
+
+    /** 发货通知 */
+    public void sendShippedMail(Order order) {
+        String subject = "【京南百货】订单 " + order.getOrderNo() + " 已发货";
+        String body = buildHtml(order, "您的包裹已发出",
+                "订单已交付快递，请留意物流信息。感谢您在京南百货购物。",
+                "快递单号：" + (order.getTrackingNo() == null ? "—" : order.getTrackingNo()));
+        deliver(order, "SHIPPED", subject, body);
     }
 
     private void deliver(Order order, String type, String subject, String html) {
@@ -84,7 +94,7 @@ public class MailService {
         emailLogDao.insert(emailLog);
     }
 
-    private String buildHtml(Order order, String heading, String intro) {
+    private String buildHtml(Order order, String heading, String intro, String extra) {
         StringBuilder items = new StringBuilder();
         for (OrderItem item : order.getItems()) {
             items.append("<tr>")
@@ -115,6 +125,8 @@ public class MailService {
                 + "<table style=\"width:100%;border-collapse:collapse;font-size:14px;\">" + items + "</table>"
                 + "<div style=\"margin-top:16px;text-align:right;font-size:16px;color:#1A1815;\">合计 <strong>¥"
                 + money(order.getTotalAmount()) + "</strong></div>"
+                + (extra == null ? "" : "<div style=\"margin-top:16px;padding:12px;background:#F3EEE4;color:#4A453D;font-size:13px;\">"
+                + escape(extra) + "</div>")
                 + "</div>"
                 + "<div style=\"padding:20px 32px;border-top:1px solid #E7E1D6;font-size:12px;color:#8A847A;line-height:1.8;\">"
                 + "本邮件由系统自动发送，请勿直接回复。<br>"

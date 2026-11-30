@@ -18,6 +18,9 @@
         <a th:href="@{/admin/products}" th:classappend="${section == 'products' ? ' active' : ''}">
             <span>01</span>商品目录
         </a>
+        <a th:href="@{/admin/orders}" th:classappend="${section == 'orders' ? ' active' : ''}">
+            <span>02</span>订单管理
+        </a>
     </nav>
     <div class="admin-side-foot">
         <a th:href="@{/}">← 返回商店前台</a>

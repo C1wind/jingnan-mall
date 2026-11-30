@@ -1,10 +1,16 @@
 package com.jingnan.web;
 
+import com.jingnan.common.BusinessException;
+import com.jingnan.common.OrderStatus;
 import com.jingnan.common.ProductStatus;
 import com.jingnan.dao.CartDao;
 import com.jingnan.dao.CategoryDao;
+import com.jingnan.dao.EmailLogDao;
+import com.jingnan.dao.OrderDao;
 import com.jingnan.dao.ProductDao;
+import com.jingnan.domain.Order;
 import com.jingnan.domain.Product;
+import com.jingnan.service.OrderService;
 import com.jingnan.web.form.ProductForm;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -19,20 +25,31 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 /**
- * 后台管理：商品目录的查看、新增、编辑、上下架与删除。
+ * 后台管理：商品目录增删改查、订单查看与发货。
  */
 @Controller
 public class AdminController {
 
+    private static final int PAGE_SIZE = 10;
+
     private final ProductDao productDao;
     private final CategoryDao categoryDao;
     private final CartDao cartDao;
+    private final OrderDao orderDao;
+    private final EmailLogDao emailLogDao;
+    private final OrderService orderService;
 
-    public AdminController(ProductDao productDao, CategoryDao categoryDao, CartDao cartDao) {
+    public AdminController(ProductDao productDao, CategoryDao categoryDao, CartDao cartDao,
+                           OrderDao orderDao, EmailLogDao emailLogDao, OrderService orderService) {
         this.productDao = productDao;
         this.categoryDao = categoryDao;
         this.cartDao = cartDao;
+        this.orderDao = orderDao;
+        this.emailLogDao = emailLogDao;
+        this.orderService = orderService;
     }
 
     @GetMapping("/admin")
@@ -137,6 +154,78 @@ public class AdminController {
         productDao.delete(id);
         redirectAttributes.addFlashAttribute("ok", "商品已删除：" + product.getName() + "（历史订单中的快照不受影响）");
         return "redirect:/admin/products";
+    }
+
+    // ---------------- 订单管理 ----------------
+
+    @GetMapping("/admin/orders")
+    public String orders(@RequestParam(required = false) String status,
+                         @RequestParam(required = false) String q,
+                         @RequestParam(defaultValue = "1") int page,
+                         Model model) {
+        String filter = normalizeStatus(status);
+        int total = orderDao.countSearch(filter, q);
+        int totalPages = Math.max(1, (int) Math.ceil((double) total / PAGE_SIZE));
+        page = Math.max(1, Math.min(page, totalPages));
+        List<Order> orders = orderDao.search(filter, q, (page - 1) * PAGE_SIZE, PAGE_SIZE);
+        for (Order order : orders) {
+            order.setItems(orderDao.findItems(order.getId()));
+        }
+        model.addAttribute("orders", orders);
+        model.addAttribute("status", status == null ? "ALL" : status);
+        model.addAttribute("statuses", OrderStatus.values());
+        model.addAttribute("keyword", q);
+        model.addAttribute("page", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("total", total);
+        model.addAttribute("adminSection", "orders");
+        return "admin/orders";
+    }
+
+    @GetMapping("/admin/orders/{id}")
+    public String orderDetail(@PathVariable long id, Model model) {
+        Order order = orderDao.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "订单不存在"));
+        order.setItems(orderDao.findItems(id));
+        model.addAttribute("order", order);
+        model.addAttribute("emails", emailLogDao.findByOrder(id));
+        model.addAttribute("adminSection", "orders");
+        return "admin/order-detail";
+    }
+
+    @PostMapping("/admin/orders/{id}/ship")
+    public String ship(@PathVariable long id,
+                       @RequestParam String trackingNo,
+                       RedirectAttributes redirectAttributes) {
+        try {
+            orderService.ship(id, trackingNo);
+            redirectAttributes.addFlashAttribute("ok", "已发货，发货通知邮件已生成");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/orders/" + id;
+    }
+
+    @PostMapping("/admin/orders/{id}/cancel")
+    public String cancelOrder(@PathVariable long id, RedirectAttributes redirectAttributes) {
+        try {
+            orderService.adminCancel(id);
+            redirectAttributes.addFlashAttribute("ok", "订单已取消，库存已回补");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/orders/" + id;
+    }
+
+    private String normalizeStatus(String status) {
+        if (status == null || status.isBlank() || "ALL".equalsIgnoreCase(status)) {
+            return null;
+        }
+        try {
+            return OrderStatus.valueOf(status).name();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private Product fromForm(ProductForm form) {

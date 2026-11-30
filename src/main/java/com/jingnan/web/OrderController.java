@@ -119,7 +119,8 @@ public class OrderController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "邮件不存在"));
         Order order = orderDao.findById(email.getOrderId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "订单不存在"));
-        if (order.getUserId() != LoginInterceptor.uid(session)) {
+        boolean admin = "ADMIN".equals(session.getAttribute("loginRole"));
+        if (!admin && order.getUserId() != LoginInterceptor.uid(session)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         model.addAttribute("email", email);
