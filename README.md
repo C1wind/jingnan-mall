@@ -1,18 +1,49 @@
 # 京南百货
 
-京南百货是一个基于 B/S 架构的在线购物网站，本人 Java Web 课程实验项目。
-目前完成顾客注册、登录、注销，商品列表、分类筛选、关键词搜索与商品详情，
-购物车、结算、下单、库存扣减与待付款订单取消，模拟支付、付款与发货邮件，
-顾客订单中心（订单列表、状态筛选、订单详情、确认收货与邮件预览），以及
-管理后台的商品管理与订单发货。
+京南百货是一个基于 B/S 架构的在线购物网站，前台面向顾客，提供商品浏览、搜索、购物车、下单、模拟支付、邮件通知与订单跟踪；后台面向管理员，提供商品管理、订单处理、经营概览与销售统计报表。
 
-## 运行环境
+## 技术栈
 
-- JDK 21
-- Maven 3.9+
-- MySQL 8.0
+| 层次 | 技术 |
+| --- | --- |
+| 运行环境 | JDK 21、Maven 3.9 |
+| 后端框架 | Spring Boot 3.3.5（Spring MVC + Thymeleaf + JdbcTemplate） |
+| 数据库 | MySQL 8.0（utf8mb4），HikariCP 连接池 |
+| 密码安全 | BCrypt（spring-security-crypto） |
+| 邮件通知 | spring-boot-starter-mail（SMTP；未配置时邮件存档，可在站内预览） |
+| 前端 | Thymeleaf 服务端渲染、原生 CSS（响应式）、少量原生 JavaScript |
+| 部署 | Docker / Docker Compose（也可直接使用云服务器运行） |
 
-## 初始化数据库
+## 功能清单
+
+### 顾客端
+
+- 注册：登录名、昵称、邮箱、手机号校验，密码 BCrypt 加密存储
+- 登录 / 注销：Session 会话，登录后可继续购物与查看订单
+- 商品浏览：首页推荐、分类导航、商品详情、同类推荐
+- 商品查询：关键词搜索（名称 / 副标题 / 描述）、分类筛选、四种排序、分页
+- 购物车：加入、修改数量、删除、金额合计、库存校验
+- 购买流程：购物车 → 填写收货信息 → 生成订单 → 模拟支付（支付宝 / 微信 / 银行卡）→ 付款确认邮件
+- 订单中心：状态筛选、历史订单、订单详情、取消未付款订单、确认收货
+- 邮件预览：付款通知、发货通知均在站内可查看（未配置 SMTP 时也可演示）
+
+### 管理端（`/admin`，需管理员角色）
+
+- 经营概览：销售额、订单数、客单价、待发货、库存预警、近 14 天趋势与最近订单
+- 商品目录：新增、编辑、上下架、删除、搜索、库存与销量查看
+- 订单管理：按状态 / 订单号 / 收货人 / 手机号查询，订单详情，发货（自动生成发货邮件），取消未付款订单
+- 销售报表：累计销售额、客单价、日销售额趋势、订单状态分布、商品销量 Top 5、分类销售构成
+
+### 订单状态
+
+```
+待付款 PENDING_PAYMENT ──付款──▶ 待发货 PAID ──发货──▶ 已发货 SHIPPED ──确认收货──▶ 已完成 COMPLETED
+      └──取消──▶ 已取消 CANCELLED（回补库存）
+```
+
+## 本地运行
+
+### 1. 初始化数据库
 
 ```sql
 CREATE DATABASE IF NOT EXISTS jingnan_mall
@@ -25,16 +56,17 @@ FLUSH PRIVILEGES;
 数据库连接默认读取 `127.0.0.1:3307` 的 `jingnan_mall`，可通过环境变量
 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD` 覆盖。
 
-## 启动
+### 2. 启动应用
 
 ```bash
 mvn spring-boot:run
 ```
 
-首次启动会自动创建数据表并写入演示商品数据，浏览器访问
-`http://localhost:8080`。
+首次启动会自动执行 `src/main/resources/db/schema.sql` 建表，并写入演示数据
+（17 件商品、9 笔历史订单与测试账号），重复启动不会重复插入。
+浏览器访问 `http://localhost:8080`。
 
-## 测试账号
+### 3. 测试账号
 
 | 角色 | 登录名 | 密码 |
 | --- | --- | --- |
@@ -43,7 +75,62 @@ mvn spring-boot:run
 
 管理员与顾客共用 `/login` 登录：管理员登录后自动进入后台，顾客进入前台首页。
 
-## 页面
+## 邮件通知
+
+付款成功与订单发货后会分别生成 HTML 格式的通知邮件。默认 `app.mail-enabled=false`，
+不连接真实 SMTP 服务器，邮件正文完整保存到 `email_logs` 表，可在顾客订单详情
+或后台订单详情中点击「预览」查看，便于本地演示与验收。
+
+如需真实投递，配置以下环境变量后重启应用：
+
+```bash
+MAIL_ENABLED=true
+MAIL_HOST=smtp.example.com
+MAIL_PORT=465
+MAIL_USERNAME=no-reply@example.com
+MAIL_PASSWORD=********
+MAIL_AUTH=true
+MAIL_SSL=true
+MAIL_FROM=no-reply@example.com
+```
+
+使用 587 端口时改为 `MAIL_SSL=false`、`MAIL_STARTTLS=true`。
+
+## Docker 部署
+
+项目根目录提供 `Dockerfile` 与 `docker-compose.yml`，包含应用与 MySQL：
+
+```bash
+docker compose up --build -d
+docker compose logs -f app
+```
+
+启动后访问 `http://服务器地址:8080`，数据保存在 `mysql-data` 卷中。
+可通过环境变量覆盖数据库密码、邮件参数等，例如：
+
+```bash
+MYSQL_ROOT_PASSWORD=your-root-password MYSQL_PASSWORD=your-app-password docker compose up --build -d
+```
+
+停止服务：
+
+```bash
+docker compose down
+```
+
+也可以只构建应用镜像，连接已有的 MySQL：
+
+```bash
+docker build -t jingnan-mall .
+docker run -d -p 8080:8080 \
+  -e DB_HOST=your-mysql-host -e DB_PORT=3306 \
+  -e DB_NAME=jingnan_mall -e DB_USER=mall -e DB_PASSWORD=mall123 \
+  jingnan-mall
+```
+
+部署到云服务器时，需要放行 8080 端口，并按实际数据库地址配置环境变量。
+
+## 页面路由
 
 - `/`：首页，展示分类、上新与推荐商品
 - `/products`：商品目录，支持关键词、分类、排序与分页
@@ -55,41 +142,13 @@ mvn spring-boot:run
 - `/orders/{id}`：订单详情，支持付款、取消、确认收货与通知邮件查看
 - `/emails/{id}`：通知邮件预览
 - `/login`、`/register`：顾客登录与注册
-- `/admin/products`：后台商品目录，支持关键词检索
+- `/admin`：后台经营概览
+- `/admin/products`：后台商品目录
 - `/admin/products/new`：后台新增商品
 - `/admin/products/{id}/edit`：后台编辑商品、上下架
-- `/admin/orders`：后台订单管理，支持状态筛选、关键词搜索与分页
-- `/admin/orders/{id}`：后台订单详情，填写快递单号并发货
-
-## 后台管理
-
-后台入口为 `/admin`，需要管理员身份。
-
-商品目录包含全部商品（含已下架），可新增、编辑、上下架与删除：
-
-- 下架商品不再出现在前台目录，并会从所有顾客的购物车中移除
-- 删除商品会同步清理购物车，历史订单中的商品快照不受影响
-- 商品信息保存后立即反映到前台页面
-
-订单管理可查看全部订单、按状态筛选、按订单号 / 收货人 / 手机号搜索。
-待发货订单填写快递单号后即可发货，系统会记录发货时间并生成发货通知邮件。
-
-## 订单状态
-
-订单状态按「待付款 → 待发货 → 已发货 → 已完成」流转，待付款订单可以取消：
-
-- 顾客支付后进入待发货，后台填写快递单号后变为已发货
-- 顾客确认收货后订单完成，已完成的订单不再允许取消或重复操作
-- 取消待付款订单会自动回补库存
-
-## 邮件通知
-
-付款成功与订单发货后会分别生成 HTML 格式的通知邮件。默认 `app.mail-enabled=false`，
-不连接真实 SMTP 服务器，邮件正文完整保存到 `email_logs` 表，可在顾客订单详情
-或后台订单详情中点击「预览」查看，便于本地演示与验收。
-
-如需真实投递，配置环境变量 `MAIL_ENABLED=true`、`MAIL_HOST`、`MAIL_PORT`、
-`MAIL_USERNAME`、`MAIL_PASSWORD` 和 `MAIL_FROM` 后重启应用即可。
+- `/admin/orders`：后台订单管理
+- `/admin/orders/{id}`：后台订单详情与发货
+- `/admin/reports`：后台销售报表
 
 ## 目录结构
 
@@ -98,10 +157,10 @@ src/main/java/com/jingnan/
 ├── JingnanMallApplication.java
 ├── common/                 订单状态、商品状态、日期格式化与业务异常
 ├── config/                 加密配置、拦截器注册、演示数据
-├── domain/                 用户、分类、商品、购物车、订单与邮件实体
+├── domain/                 用户、分类、商品、购物车、订单、邮件与统计实体
 ├── dao/                    用户、分类、商品、购物车、订单与邮件数据访问
-├── service/                注册登录、购物车、订单与邮件业务
-└── web/                    前台页面控制器、后台商品管理、拦截器与表单
+├── service/                注册登录、购物车、订单、邮件与销售统计业务
+└── web/                    前台页面、后台管理、拦截器与表单
 
 src/main/resources/
 ├── application.yml
@@ -109,5 +168,9 @@ src/main/resources/
 ├── templates/               前台页面、后台管理与登录注册模板
 └── static/                  样式、脚本与商品图片
 ```
+
+## 数据库表
+
+`users`、`categories`、`products`、`cart_items`、`orders`、`order_items`、`email_logs`。
 
 商品名称、文案与图片均为教学演示数据。
