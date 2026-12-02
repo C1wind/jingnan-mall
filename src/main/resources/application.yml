@@ -37,9 +37,11 @@ spring:
     properties:
       mail:
         smtp:
-          auth: false
+          auth: "${MAIL_AUTH:false}"
+          ssl:
+            enable: "${MAIL_SSL:false}"
           starttls:
-            enable: false
+            enable: "${MAIL_STARTTLS:false}"
 
 app:
   site-name: 京南百货
