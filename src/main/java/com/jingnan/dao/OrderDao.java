@@ -1,27 +1,36 @@
 package com.jingnan.dao;
 
 import com.jingnan.common.OrderStatus;
+import com.jingnan.domain.CategorySales;
+import com.jingnan.domain.DailySales;
 import com.jingnan.domain.Order;
 import com.jingnan.domain.OrderItem;
+import com.jingnan.domain.ProductSales;
+import com.jingnan.domain.StatusStat;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * 订单表访问对象：下单、详情与明细。
+ * 订单表访问对象：下单、状态流转、后台检索与销售统计。
  */
 @Repository
 public class OrderDao {
+
+    private static final String REVENUE_STATUS = "('PAID','SHIPPED','COMPLETED')";
 
     private static final RowMapper<Order> MAPPER = (rs, rowNum) -> {
         Order o = new Order();
@@ -74,7 +83,8 @@ public class OrderDao {
         jdbc.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
                     "INSERT INTO orders (order_no, user_id, status, total_amount, receiver_name, receiver_phone, "
-                            + "receiver_address, remark, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            + "receiver_address, remark, tracking_no, created_at, paid_at, shipped_at, completed_at, cancelled_at) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, o.getOrderNo());
             ps.setLong(2, o.getUserId());
@@ -84,7 +94,12 @@ public class OrderDao {
             ps.setString(6, o.getReceiverPhone());
             ps.setString(7, o.getReceiverAddress());
             ps.setString(8, o.getRemark());
-            ps.setTimestamp(9, Timestamp.valueOf(createdAt));
+            ps.setString(9, o.getTrackingNo());
+            ps.setTimestamp(10, Timestamp.valueOf(createdAt));
+            ps.setTimestamp(11, o.getPaidAt() == null ? null : Timestamp.valueOf(o.getPaidAt()));
+            ps.setTimestamp(12, o.getShippedAt() == null ? null : Timestamp.valueOf(o.getShippedAt()));
+            ps.setTimestamp(13, o.getCompletedAt() == null ? null : Timestamp.valueOf(o.getCompletedAt()));
+            ps.setTimestamp(14, o.getCancelledAt() == null ? null : Timestamp.valueOf(o.getCancelledAt()));
             return ps;
         }, keyHolder);
         return keyHolder.getKey().longValue();
@@ -186,5 +201,90 @@ public class OrderDao {
     public int markCompleted(long id) {
         return jdbc.update("UPDATE orders SET status = 'COMPLETED', completed_at = NOW() "
                 + "WHERE id = ? AND status = 'SHIPPED'", id);
+    }
+
+    // ---------------- 销售统计 ----------------
+
+    public BigDecimal totalRevenue() {
+        BigDecimal v = jdbc.queryForObject("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE status IN "
+                + REVENUE_STATUS, BigDecimal.class);
+        return v == null ? BigDecimal.ZERO : v;
+    }
+
+    public BigDecimal revenueOn(LocalDate day) {
+        BigDecimal v = jdbc.queryForObject("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE status IN "
+                        + REVENUE_STATUS + " AND created_at >= ? AND created_at < ?", BigDecimal.class,
+                Timestamp.valueOf(day.atStartOfDay()), Timestamp.valueOf(day.plusDays(1).atStartOfDay()));
+        return v == null ? BigDecimal.ZERO : v;
+    }
+
+    public long countAll() {
+        Long n = jdbc.queryForObject("SELECT COUNT(*) FROM orders", Long.class);
+        return n == null ? 0 : n;
+    }
+
+    public long countOn(LocalDate day) {
+        Long n = jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE created_at >= ? AND created_at < ?", Long.class,
+                Timestamp.valueOf(day.atStartOfDay()), Timestamp.valueOf(day.plusDays(1).atStartOfDay()));
+        return n == null ? 0 : n;
+    }
+
+    public List<StatusStat> countGroupByStatus() {
+        return jdbc.query("SELECT status, COUNT(*) AS cnt FROM orders GROUP BY status", (rs, rowNum) -> {
+            StatusStat s = new StatusStat();
+            s.setStatus(OrderStatus.valueOf(rs.getString("status")));
+            s.setCount(rs.getLong("cnt"));
+            return s;
+        });
+    }
+
+    /** 最近 N 天的每日销售额（已支付及以后的状态） */
+    public List<DailySales> dailyRevenue(int days) {
+        LocalDate start = LocalDate.now().minusDays(days - 1L);
+        return jdbc.query("SELECT DATE(created_at) AS day, SUM(total_amount) AS amount, COUNT(*) AS cnt FROM orders "
+                        + "WHERE status IN " + REVENUE_STATUS + " AND created_at >= ? "
+                        + "GROUP BY DATE(created_at) ORDER BY day",
+                (rs, rowNum) -> {
+                    DailySales d = new DailySales();
+                    Date day = rs.getDate("day");
+                    d.setDay(day.toLocalDate());
+                    d.setAmount(rs.getBigDecimal("amount"));
+                    d.setOrderCount(rs.getLong("cnt"));
+                    return d;
+                }, Timestamp.valueOf(start.atStartOfDay()));
+    }
+
+    public List<ProductSales> topProducts(int limit) {
+        return jdbc.query("SELECT oi.product_name AS name, SUM(oi.quantity) AS qty, SUM(oi.subtotal) AS amount "
+                        + "FROM order_items oi JOIN orders o ON o.id = oi.order_id "
+                        + "WHERE o.status IN " + REVENUE_STATUS + " "
+                        + "GROUP BY oi.product_name ORDER BY qty DESC, amount DESC LIMIT ?",
+                (rs, rowNum) -> {
+                    ProductSales p = new ProductSales();
+                    p.setName(rs.getString("name"));
+                    p.setQuantity(rs.getLong("qty"));
+                    p.setAmount(rs.getBigDecimal("amount"));
+                    return p;
+                }, limit);
+    }
+
+    public List<CategorySales> categoryRevenue() {
+        return jdbc.query("SELECT COALESCE(c.name, '其它') AS name, SUM(oi.subtotal) AS amount, SUM(oi.quantity) AS qty "
+                        + "FROM order_items oi JOIN orders o ON o.id = oi.order_id "
+                        + "LEFT JOIN products p ON p.id = oi.product_id LEFT JOIN categories c ON c.id = p.category_id "
+                        + "WHERE o.status IN " + REVENUE_STATUS + " GROUP BY COALESCE(c.name, '其它') ORDER BY amount DESC",
+                (rs, rowNum) -> {
+                    CategorySales c = new CategorySales();
+                    c.setName(rs.getString("name"));
+                    c.setAmount(rs.getBigDecimal("amount"));
+                    c.setQuantity(rs.getLong("qty"));
+                    return c;
+                });
+    }
+
+    /** 后台概览：最近若干笔订单 */
+    public List<Order> findRecent(int limit) {
+        return jdbc.query("SELECT o.*, u.nickname AS user_nickname FROM orders o JOIN users u ON u.id = o.user_id "
+                + "ORDER BY o.created_at DESC, o.id DESC LIMIT ?", MAPPER, limit);
     }
 }

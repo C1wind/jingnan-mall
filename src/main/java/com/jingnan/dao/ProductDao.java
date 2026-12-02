@@ -160,6 +160,13 @@ public class ProductDao {
         return n == null ? 0 : n;
     }
 
+    /** 库存预警：在售且库存不高于 threshold 的商品数量 */
+    public long countLowStock(int threshold) {
+        Long n = jdbc.queryForObject("SELECT COUNT(*) FROM products WHERE status = 'ON_SALE' AND stock <= ?",
+                Long.class, threshold);
+        return n == null ? 0 : n;
+    }
+
     /** 首页分类卡片：统计每个分类下的在售商品数 */
     public java.util.Map<Long, Integer> countByCategory() {
         java.util.Map<Long, Integer> map = new java.util.HashMap<>();
@@ -189,6 +196,13 @@ public class ProductDao {
     public int increaseStock(long productId, int quantity) {
         return jdbc.update("UPDATE products SET stock = stock + ?, sales = GREATEST(sales - ?, 0) WHERE id = ?",
                 quantity, quantity, productId);
+    }
+
+    /** 后台首页库存预警列表 */
+    public List<Product> findLowStock(int threshold, int limit) {
+        return jdbc.query("SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON c.id = p.category_id "
+                + "WHERE p.status = 'ON_SALE' AND p.stock <= ? ORDER BY p.stock ASC LIMIT ?",
+                MAPPER, threshold, limit);
     }
 
 }

@@ -1,9 +1,13 @@
 package com.jingnan.config;
 
+import com.jingnan.common.OrderStatus;
 import com.jingnan.dao.CategoryDao;
+import com.jingnan.dao.OrderDao;
 import com.jingnan.dao.ProductDao;
 import com.jingnan.dao.UserDao;
 import com.jingnan.domain.Category;
+import com.jingnan.domain.Order;
+import com.jingnan.domain.OrderItem;
 import com.jingnan.domain.Product;
 import com.jingnan.domain.User;
 import org.slf4j.Logger;
@@ -15,10 +19,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 /**
- * 初始化演示数据：测试顾客、分类与商品。
+ * 初始化演示数据：管理员、测试顾客、分类、商品与历史订单。
  * 仅在对应表为空时执行，重复启动不会产生重复数据。
  */
 @Component
@@ -30,14 +36,16 @@ public class DataSeeder implements CommandLineRunner {
     private final UserDao userDao;
     private final CategoryDao categoryDao;
     private final ProductDao productDao;
+    private final OrderDao orderDao;
     private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(JdbcTemplate jdbc, UserDao userDao, CategoryDao categoryDao,
-                      ProductDao productDao, PasswordEncoder passwordEncoder) {
+                      ProductDao productDao, OrderDao orderDao, PasswordEncoder passwordEncoder) {
         this.jdbc = jdbc;
         this.userDao = userDao;
         this.categoryDao = categoryDao;
         this.productDao = productDao;
+        this.orderDao = orderDao;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -50,6 +58,9 @@ public class DataSeeder implements CommandLineRunner {
         }
         if (count("products") == 0) {
             seedProducts();
+        }
+        if (count("orders") == 0) {
+            seedDemoOrders();
         }
 
         log.info("演示数据检查完成：用户 {} 个，商品 {} 件", count("users"), count("products"));
@@ -134,7 +145,7 @@ public class DataSeeder implements CommandLineRunner {
         insertProduct(home, "微光 · 床头阅读灯",
                 "三档暖光，触摸调光",
                 "灯罩为磨砂亚克力，光线柔和不刺眼；底座内置 4000mAh 电池，充满后可持续使用约 20 小时。三档色温，长按无级调光。",
-                "229.00", "269.00", 15, "新品", "/images/products/lamp.jpg");
+                "229.00", "269.00", 9, "新品", "/images/products/lamp.jpg");
 
         insertProduct(digital, "轻屿 · 便携蓝牙音箱",
                 "手掌大小，续航 18 小时",
@@ -217,6 +228,88 @@ public class DataSeeder implements CommandLineRunner {
     private static long idOf(List<Category> categories, String slug) {
         return categories.stream().filter(c -> slug.equals(c.getSlug())).findFirst()
                 .map(Category::getId).orElseThrow();
+    }
+
+    /**
+     * 历史订单（演示数据）：覆盖已完成 / 已发货 / 待发货 / 待付款 / 已取消，
+     * 让经营概览与销售报表在首次运行时就有内容可看。
+     */
+    private void seedDemoOrders() {
+        User customer = userDao.findByUsername("demo").orElse(null);
+        if (customer == null) {
+            return;
+        }
+        List<Product> products = productDao.findAllForAdmin(null);
+        if (products.size() < 15) {
+            return;
+        }
+        products.sort(Comparator.comparing(Product::getId));
+        LocalDateTime now = LocalDateTime.now();
+
+        createDemoOrder(customer, products, now.minusDays(13), OrderStatus.COMPLETED, "顺丰速运 SF1234567890",
+                new int[]{0, 8}, new int[]{1, 2});
+        createDemoOrder(customer, products, now.minusDays(11), OrderStatus.COMPLETED, "中通快递 7812345678",
+                new int[]{1}, new int[]{1});
+        createDemoOrder(customer, products, now.minusDays(9), OrderStatus.COMPLETED, "顺丰速运 SF2234567890",
+                new int[]{5, 6}, new int[]{1, 1});
+        createDemoOrder(customer, products, now.minusDays(6), OrderStatus.COMPLETED, "圆通速递 YT99887766",
+                new int[]{13, 14}, new int[]{2, 1});
+        createDemoOrder(customer, products, now.minusDays(4), OrderStatus.COMPLETED, "顺丰速运 SF3234567890",
+                new int[]{11, 12}, new int[]{1, 1});
+        createDemoOrder(customer, products, now.minusDays(2), OrderStatus.SHIPPED, "京东物流 JD55667788",
+                new int[]{16, 15}, new int[]{1, 2});
+        createDemoOrder(customer, products, now.minusDays(1), OrderStatus.PAID, null,
+                new int[]{7}, new int[]{1});
+        createDemoOrder(customer, products, now.minusHours(3), OrderStatus.PENDING_PAYMENT, null,
+                new int[]{2, 9}, new int[]{2, 1});
+        createDemoOrder(customer, products, now.minusDays(3), OrderStatus.CANCELLED, null,
+                new int[]{4}, new int[]{1});
+    }
+
+    private void createDemoOrder(User user, List<Product> all, LocalDateTime createdAt, OrderStatus status,
+                                 String trackingNo, int[] productIndexes, int[] quantities) {
+        BigDecimal total = BigDecimal.ZERO;
+        Order order = new Order();
+        order.setOrderNo("JN" + createdAt.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                + String.format("%03d", createdAt.getDayOfMonth()));
+        order.setUserId(user.getId());
+        order.setStatus(status);
+        order.setReceiverName(user.getNickname());
+        order.setReceiverPhone(user.getPhone());
+        order.setReceiverAddress("广东省广州市天河区五山路 88 号 3 栋 502 室");
+        order.setTrackingNo(trackingNo);
+        order.setCreatedAt(createdAt);
+        if (status != OrderStatus.PENDING_PAYMENT && status != OrderStatus.CANCELLED) {
+            order.setPaidAt(createdAt.plusMinutes(3));
+        }
+        if (status == OrderStatus.SHIPPED || status == OrderStatus.COMPLETED) {
+            order.setShippedAt(createdAt.plusHours(20));
+        }
+        if (status == OrderStatus.COMPLETED) {
+            order.setCompletedAt(createdAt.plusDays(3));
+        }
+        if (status == OrderStatus.CANCELLED) {
+            order.setCancelledAt(createdAt.plusHours(2));
+        }
+
+        for (int i = 0; i < productIndexes.length; i++) {
+            Product p = all.get(productIndexes[i]);
+            OrderItem item = new OrderItem();
+            item.setProductId(p.getId());
+            item.setProductName(p.getName());
+            item.setProductImage(p.getImageUrl());
+            item.setPrice(p.getPrice());
+            item.setQuantity(quantities[i]);
+            item.setSubtotal(p.getPrice().multiply(BigDecimal.valueOf(quantities[i])));
+            total = total.add(item.getSubtotal());
+            order.getItems().add(item);
+        }
+        order.setTotalAmount(total);
+        long orderId = orderDao.insert(order);
+        for (OrderItem item : order.getItems()) {
+            item.setOrderId(orderId);
+            orderDao.insertItem(item);
+        }
     }
 }
 

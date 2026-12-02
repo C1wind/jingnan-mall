@@ -76,5 +76,10 @@ public class UserDao {
         return n == null ? 0 : n;
     }
 
+    public long countCustomers() {
+        Long n = jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE role = 'CUSTOMER'", Long.class);
+        return n == null ? 0 : n;
+    }
+
 }
 

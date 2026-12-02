@@ -8,9 +8,11 @@ import com.jingnan.dao.CategoryDao;
 import com.jingnan.dao.EmailLogDao;
 import com.jingnan.dao.OrderDao;
 import com.jingnan.dao.ProductDao;
+import com.jingnan.dao.UserDao;
 import com.jingnan.domain.Order;
 import com.jingnan.domain.Product;
 import com.jingnan.service.OrderService;
+import com.jingnan.service.StatsService;
 import com.jingnan.web.form.ProductForm;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -28,7 +30,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 /**
- * 后台管理：商品目录增删改查、订单查看与发货。
+ * 后台管理：经营概览、商品目录增删改查、订单查看与发货、销售报表。
  */
 @Controller
 public class AdminController {
@@ -41,20 +43,32 @@ public class AdminController {
     private final OrderDao orderDao;
     private final EmailLogDao emailLogDao;
     private final OrderService orderService;
+    private final UserDao userDao;
+    private final StatsService statsService;
 
     public AdminController(ProductDao productDao, CategoryDao categoryDao, CartDao cartDao,
-                           OrderDao orderDao, EmailLogDao emailLogDao, OrderService orderService) {
+                           OrderDao orderDao, EmailLogDao emailLogDao, OrderService orderService,
+                           UserDao userDao, StatsService statsService) {
         this.productDao = productDao;
         this.categoryDao = categoryDao;
         this.cartDao = cartDao;
         this.orderDao = orderDao;
         this.emailLogDao = emailLogDao;
         this.orderService = orderService;
+        this.userDao = userDao;
+        this.statsService = statsService;
     }
 
+    // ---------------- 经营概览 ----------------
+
     @GetMapping("/admin")
-    public String index() {
-        return "redirect:/admin/products";
+    public String dashboard(Model model) {
+        model.addAttribute("report", statsService.build());
+        model.addAttribute("recentOrders", orderDao.findRecent(6));
+        model.addAttribute("lowStock", productDao.findLowStock(10, 5));
+        model.addAttribute("customerCount", userDao.countCustomers());
+        model.addAttribute("adminSection", "dashboard");
+        return "admin/dashboard";
     }
 
     @GetMapping("/admin/products")
@@ -226,6 +240,15 @@ public class AdminController {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    // ---------------- 销售报表 ----------------
+
+    @GetMapping("/admin/reports")
+    public String reports(Model model) {
+        model.addAttribute("report", statsService.build());
+        model.addAttribute("adminSection", "reports");
+        return "admin/reports";
     }
 
     private Product fromForm(ProductForm form) {

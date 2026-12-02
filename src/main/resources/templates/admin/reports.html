@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('销售报表')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('reports')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/admin :: topbar('销售报表', '销售额、订单结构、热销商品与分类占比')}"></div>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <section class="kpi-grid">
+            <div class="kpi">
+                <span class="kpi-label">累计销售额</span>
+                <strong class="kpi-value">¥<span th:text="${#numbers.formatDecimal(report.totalRevenue,1,2)}">0.00</span></strong>
+                <span class="kpi-note">已付款、已发货、已完成</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label">订单总数</span>
+                <strong class="kpi-value" th:text="${report.totalOrders}">0</strong>
+                <span class="kpi-note">含取消与待付款</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label">客单价</span>
+                <strong class="kpi-value">¥<span th:text="${#numbers.formatDecimal(report.avgOrderValue,1,2)}">0.00</span></strong>
+                <span class="kpi-note">累计销售额 ÷ 订单总数</span>
+            </div>
+            <div class="kpi kpi-accent">
+                <span class="kpi-label">今日销售额</span>
+                <strong class="kpi-value">¥<span th:text="${#numbers.formatDecimal(report.todayRevenue,1,2)}">0.00</span></strong>
+                <span class="kpi-note">今日订单 <span th:text="${report.todayOrders}">0</span> 笔</span>
+            </div>
+        </section>
+
+        <section class="admin-panel">
+            <div class="panel-head">
+                <h2>近 14 天销售额</h2>
+                <span class="muted small">单位：元 · 柱高按当周最高值归一化</span>
+            </div>
+            <div class="bar-chart tall">
+                <div class="bar-col" th:each="d : ${report.dailySales}">
+                    <span class="bar-value" th:text="${#numbers.formatInteger(d.amount, 0)}">0</span>
+                    <div class="bar-track">
+                        <div class="bar" th:style="${'height:' + d.barPercent + '%'}"
+                             th:title="${d.label + ' · ¥' + #numbers.formatDecimal(d.amount,1,2) + ' · ' + d.orderCount + ' 笔'}"></div>
+                    </div>
+                    <span class="bar-label" th:text="${d.label}">1/1</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="report-grid">
+            <section class="admin-panel">
+                <div class="panel-head"><h2>订单状态分布</h2></div>
+                <div class="hbar-list">
+                    <div class="hbar" th:each="s : ${report.statusStats}">
+                        <span class="hbar-label" th:text="${s.label}">状态</span>
+                        <div class="hbar-track">
+                            <i th:classappend="${'fill-' + s.css}" th:style="${'width:' + s.barPercent + '%'}"></i>
+                        </div>
+                        <span class="hbar-value" th:text="${s.count}">0</span>
+                    </div>
+                </div>
+                <p class="muted small">占比按全部订单计算，取消订单不计入销售额。</p>
+            </section>
+
+            <section class="admin-panel">
+                <div class="panel-head"><h2>商品销量前五</h2></div>
+                <p class="muted small" th:if="${#lists.isEmpty(report.topProducts)}">暂无已付款订单的商品数据。</p>
+                <div class="hbar-list">
+                    <div class="hbar" th:each="p : ${report.topProducts}">
+                        <span class="hbar-label hbar-label-wide" th:text="${p.name}">商品</span>
+                        <div class="hbar-track">
+                            <i class="fill-ink" th:style="${'width:' + p.barPercent + '%'}"></i>
+                        </div>
+                        <span class="hbar-value" th:text="${p.quantity + ' 件'}">0</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="admin-panel">
+            <div class="panel-head">
+                <h2>分类销售构成</h2>
+                <span class="muted small">按订单明细金额汇总</span>
+            </div>
+            <table class="data-table">
+                <thead>
+                <tr><th>分类</th><th>销售额</th><th>销量</th><th>占比</th><th class="right">占比条</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${report.categoryStats}">
+                    <td th:text="${c.name}">分类</td>
+                    <td>¥<span th:text="${#numbers.formatDecimal(c.amount,1,2)}">0.00</span></td>
+                    <td th:text="${c.quantity + ' 件'}">0</td>
+                    <td th:text="${c.percent + '%'}">0%</td>
+                    <td class="right">
+                        <span class="inline-bar"><i th:style="${'width:' + c.barPercent + '%'}"></i></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="muted small" th:if="${#lists.isEmpty(report.categoryStats)}">暂无销售数据。完成一笔订单后即可看到分类构成。</p>
+        </section>
+
+        <section class="report-notes">
+            <h3>统计口径说明</h3>
+            <p>销售额 = 状态为「已付款 / 已发货 / 已完成」的订单金额之和；待付款与已取消订单不计入。</p>
+            <p>趋势图按订单创建日期聚合，缺失日期补 0；商品排行与分类构成按订单明细快照统计，商品删除不影响历史数据。</p>
+        </section>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
