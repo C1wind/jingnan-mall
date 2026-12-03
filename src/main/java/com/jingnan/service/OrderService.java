@@ -135,14 +135,18 @@ public class OrderService {
     /** 后台发货：待发货 -> 已发货，并生成发货通知邮件 */
     @Transactional
     public void ship(long orderId, String trackingNo) {
-        if (trackingNo == null || trackingNo.isBlank()) {
+        String tracking = trackingNo == null ? "" : trackingNo.trim();
+        if (tracking.isEmpty()) {
             throw new BusinessException("请填写快递单号");
+        }
+        if (tracking.length() > 64) {
+            throw new BusinessException("快递单号最多 64 个字符");
         }
         Order order = getOrder(orderId);
         if (order.getStatus() != OrderStatus.PAID) {
             throw new BusinessException("只有待发货订单可以发货");
         }
-        if (orderDao.markShipped(orderId, trackingNo.trim()) == 0) {
+        if (orderDao.markShipped(orderId, tracking) == 0) {
             throw new BusinessException("订单状态已变化，请刷新页面后重试");
         }
         mailService.sendShippedMail(getOrder(orderId));

@@ -103,7 +103,7 @@ public class StatsService {
     }
 
     private static int percentOf(BigDecimal value, BigDecimal max) {
-        if (value == null || max == null || max.signum() == 0) {
+        if (value == null || max == null || max.signum() == 0 || value.signum() == 0) {
             return 0;
         }
         int p = value.multiply(BigDecimal.valueOf(100)).divide(max, 0, RoundingMode.HALF_UP).intValue();

@@ -282,6 +282,11 @@ public class OrderDao {
                 });
     }
 
+    /** 商品删除后，历史订单保留快照但不再链接该商品 */
+    public int clearProductReference(long productId) {
+        return jdbc.update("UPDATE order_items SET product_id = NULL WHERE product_id = ?", productId);
+    }
+
     /** 后台概览：最近若干笔订单 */
     public List<Order> findRecent(int limit) {
         return jdbc.query("SELECT o.*, u.nickname AS user_nickname FROM orders o JOIN users u ON u.id = o.user_id "

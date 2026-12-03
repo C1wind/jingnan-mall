@@ -292,6 +292,7 @@ public class DataSeeder implements CommandLineRunner {
             order.setCancelledAt(createdAt.plusHours(2));
         }
 
+        boolean sold = status != OrderStatus.PENDING_PAYMENT && status != OrderStatus.CANCELLED;
         for (int i = 0; i < productIndexes.length; i++) {
             Product p = all.get(productIndexes[i]);
             OrderItem item = new OrderItem();
@@ -303,6 +304,9 @@ public class DataSeeder implements CommandLineRunner {
             item.setSubtotal(p.getPrice().multiply(BigDecimal.valueOf(quantities[i])));
             total = total.add(item.getSubtotal());
             order.getItems().add(item);
+            if (sold) {
+                productDao.decreaseStock(p.getId(), quantities[i]);
+            }
         }
         order.setTotalAmount(total);
         long orderId = orderDao.insert(order);

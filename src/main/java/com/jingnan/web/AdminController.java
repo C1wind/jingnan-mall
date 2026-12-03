@@ -165,6 +165,7 @@ public class AdminController {
             return "redirect:/admin/products";
         }
         cartDao.deleteByProduct(id);
+        orderDao.clearProductReference(id);
         productDao.delete(id);
         redirectAttributes.addFlashAttribute("ok", "商品已删除：" + product.getName() + "（历史订单中的快照不受影响）");
         return "redirect:/admin/products";
