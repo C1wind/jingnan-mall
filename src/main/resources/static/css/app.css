@@ -15,8 +15,8 @@
     --accent: #B23A26;
     --accent-soft: #EBD8CF;
     --moss: #4A5344;
-    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-    --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    --serif: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, "Segoe UI", sans-serif;
     --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --shadow: 0 24px 60px rgba(27, 25, 22, .08);
     --ease: cubic-bezier(.22, .61, .36, 1);
