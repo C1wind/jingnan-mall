@@ -2,10 +2,12 @@ package com.jingnan.config;
 
 import com.jingnan.common.OrderStatus;
 import com.jingnan.dao.CategoryDao;
+import com.jingnan.dao.CustomerLogDao;
 import com.jingnan.dao.OrderDao;
 import com.jingnan.dao.ProductDao;
 import com.jingnan.dao.UserDao;
 import com.jingnan.domain.Category;
+import com.jingnan.domain.CustomerLog;
 import com.jingnan.domain.Order;
 import com.jingnan.domain.OrderItem;
 import com.jingnan.domain.Product;
@@ -37,15 +39,18 @@ public class DataSeeder implements CommandLineRunner {
     private final CategoryDao categoryDao;
     private final ProductDao productDao;
     private final OrderDao orderDao;
+    private final CustomerLogDao customerLogDao;
     private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(JdbcTemplate jdbc, UserDao userDao, CategoryDao categoryDao,
-                      ProductDao productDao, OrderDao orderDao, PasswordEncoder passwordEncoder) {
+                      ProductDao productDao, OrderDao orderDao, CustomerLogDao customerLogDao,
+                      PasswordEncoder passwordEncoder) {
         this.jdbc = jdbc;
         this.userDao = userDao;
         this.categoryDao = categoryDao;
         this.productDao = productDao;
         this.orderDao = orderDao;
+        this.customerLogDao = customerLogDao;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -264,6 +269,33 @@ public class DataSeeder implements CommandLineRunner {
                 new int[]{2, 9}, new int[]{2, 1});
         createDemoOrder(customer, products, now.minusDays(3), OrderStatus.CANCELLED, null,
                 new int[]{4}, new int[]{1});
+
+        seedBrowseLogs(customer, products, now);
+    }
+
+    /** 演示用的浏览记录：覆盖近期浏览过的商品，时间从两周前到两小时前 */
+    private void seedBrowseLogs(User customer, List<Product> products, LocalDateTime now) {
+        int[] browsed = {0, 1, 2, 5, 7, 8, 11, 13, 15, 16};
+        LocalDateTime[] times = {
+                now.minusDays(14), now.minusDays(12), now.minusDays(10), now.minusDays(8), now.minusDays(7),
+                now.minusDays(5), now.minusDays(3), now.minusDays(2), now.minusDays(1), now.minusHours(2)
+        };
+        for (int i = 0; i < browsed.length; i++) {
+            insertLog(customer.getId(), CustomerLog.TYPE_BROWSE, products.get(browsed[i]).getId(), null,
+                    "浏览商品详情", times[i]);
+        }
+    }
+
+    private void insertLog(long userId, String type, Long productId, Long orderId, String detail,
+                           LocalDateTime createdAt) {
+        CustomerLog log = new CustomerLog();
+        log.setUserId(userId);
+        log.setType(type);
+        log.setProductId(productId);
+        log.setOrderId(orderId);
+        log.setDetail(detail);
+        log.setCreatedAt(createdAt);
+        customerLogDao.insert(log);
     }
 
     private void createDemoOrder(User user, List<Product> all, LocalDateTime createdAt, OrderStatus status,
@@ -313,6 +345,10 @@ public class DataSeeder implements CommandLineRunner {
         for (OrderItem item : order.getItems()) {
             item.setOrderId(orderId);
             orderDao.insertItem(item);
+        }
+        if (sold) {
+            insertLog(user.getId(), CustomerLog.TYPE_PURCHASE, null, orderId,
+                    "支付成功，共 " + order.getTotalQuantity() + " 件商品", order.getPaidAt());
         }
     }
 }

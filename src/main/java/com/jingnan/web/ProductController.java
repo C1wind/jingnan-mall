@@ -5,6 +5,8 @@ import com.jingnan.dao.CategoryDao;
 import com.jingnan.dao.ProductDao;
 import com.jingnan.domain.Category;
 import com.jingnan.domain.Product;
+import com.jingnan.service.CustomerLogService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,10 +27,12 @@ public class ProductController {
 
     private final ProductDao productDao;
     private final CategoryDao categoryDao;
+    private final CustomerLogService customerLogService;
 
-    public ProductController(ProductDao productDao, CategoryDao categoryDao) {
+    public ProductController(ProductDao productDao, CategoryDao categoryDao, CustomerLogService customerLogService) {
         this.productDao = productDao;
         this.categoryDao = categoryDao;
+        this.customerLogService = customerLogService;
     }
 
     @GetMapping("/products")
@@ -66,14 +70,23 @@ public class ProductController {
     }
 
     @GetMapping("/products/{id}")
-    public String detail(@PathVariable long id, Model model) {
+    public String detail(@PathVariable long id, HttpSession session, Model model) {
         Product product = productDao.findById(id).orElse(null);
         if (product == null || product.getStatus() != ProductStatus.ON_SALE) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "商品不存在或已下架");
         }
+        recordBrowse(session, product);
         model.addAttribute("product", product);
         model.addAttribute("related", productDao.findRelated(product.getCategoryId(), product.getId(), 4));
         return "products/detail";
+    }
+
+    /** 已登录的顾客查看商品详情时记录一条浏览日志 */
+    private void recordBrowse(HttpSession session, Product product) {
+        Object uid = session.getAttribute(LoginInterceptor.SESSION_UID);
+        if (uid != null && "CUSTOMER".equals(session.getAttribute("loginRole"))) {
+            customerLogService.recordBrowse(((Number) uid).longValue(), product);
+        }
     }
 }
 

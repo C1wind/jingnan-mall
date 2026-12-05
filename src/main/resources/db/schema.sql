@@ -110,4 +110,17 @@ CREATE TABLE IF NOT EXISTS email_logs (
     CONSTRAINT fk_email_logs_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '邮件发送记录表';
 
+CREATE TABLE IF NOT EXISTS customer_logs (
+    id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '日志ID',
+    user_id     BIGINT       NOT NULL COMMENT '顾客ID',
+    type        VARCHAR(16)  NOT NULL COMMENT '类型：BROWSE 浏览 / PURCHASE 购买',
+    product_id  BIGINT       DEFAULT NULL COMMENT '相关商品（浏览记录）',
+    order_id    BIGINT       DEFAULT NULL COMMENT '相关订单（购买记录）',
+    detail      VARCHAR(200) DEFAULT NULL COMMENT '补充说明',
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发生时间',
+    PRIMARY KEY (id),
+    KEY idx_customer_logs_user (user_id, created_at),
+    CONSTRAINT fk_customer_logs_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '客户浏览与购买日志表';
+
 

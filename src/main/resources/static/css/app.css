@@ -2127,6 +2127,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 
 .chip-on { color: #2F6B4F; border-color: #AFCDBB; background: #EDF5EF; }
 .chip-off { color: #8C8578; border-color: var(--line-strong); background: #F2EEE5; }
+.chip-browse { color: #3E5C76; border-color: #B9CBDA; background: #EEF4F8; }
+.chip-purchase { color: #2F6B4F; border-color: #AFCDBB; background: #EDF5EF; }
 
 .kpi-grid {
     display: grid;

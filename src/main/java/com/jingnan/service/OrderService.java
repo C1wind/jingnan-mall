@@ -32,12 +32,15 @@ public class OrderService {
     private final CartDao cartDao;
     private final ProductDao productDao;
     private final MailService mailService;
+    private final CustomerLogService customerLogService;
 
-    public OrderService(OrderDao orderDao, CartDao cartDao, ProductDao productDao, MailService mailService) {
+    public OrderService(OrderDao orderDao, CartDao cartDao, ProductDao productDao,
+                        MailService mailService, CustomerLogService customerLogService) {
         this.orderDao = orderDao;
         this.cartDao = cartDao;
         this.productDao = productDao;
         this.mailService = mailService;
+        this.customerLogService = customerLogService;
     }
 
     /**
@@ -106,7 +109,7 @@ public class OrderService {
         return order;
     }
 
-    /** 模拟支付：待付款 -> 待发货，并生成付款成功邮件 */
+    /** 模拟支付：待付款 -> 待发货，并生成付款成功邮件、记录购买日志 */
     @Transactional
     public void pay(long orderId, long userId) {
         Order order = getOwnedOrder(orderId, userId);
@@ -116,7 +119,9 @@ public class OrderService {
         if (orderDao.markPaid(orderId) == 0) {
             throw new BusinessException("订单状态已变化，请刷新页面后重试");
         }
-        mailService.sendPaymentMail(getOwnedOrder(orderId, userId));
+        Order paid = getOwnedOrder(orderId, userId);
+        mailService.sendPaymentMail(paid);
+        customerLogService.recordPurchase(paid);
     }
 
     /** 取消未付款订单并回补库存 */

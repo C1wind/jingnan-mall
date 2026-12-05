@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('客户管理')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('customers')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/admin :: topbar('客户管理', '查看注册客户的下单与消费情况，并追踪浏览与购买记录')}"></div>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="admin-toolbar">
+            <form class="search-form" th:action="@{/admin/customers}" method="get">
+                <input class="search-input" type="search" name="q" th:value="${keyword}"
+                       placeholder="登录名 / 昵称 / 邮箱 / 手机号">
+                <button class="search-btn" type="submit">搜索</button>
+            </form>
+            <span class="muted small">共 <span th:text="${total}">0</span> 位客户</span>
+        </div>
+
+        <section class="admin-panel">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>客户</th>
+                    <th>联系方式</th>
+                    <th>注册时间</th>
+                    <th>订单数</th>
+                    <th>累计消费</th>
+                    <th>最近活跃</th>
+                    <th class="right">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${customers}">
+                    <td>
+                        <span th:text="${c.nickname}">昵称</span>
+                        <em class="block-note" th:text="${c.username}">登录名</em>
+                    </td>
+                    <td>
+                        <span th:text="${c.email}">邮箱</span>
+                        <em class="block-note" th:text="${c.phone != null ? c.phone : '—'}">手机号</em>
+                    </td>
+                    <td th:text="${@fmt.dt(c.createdAt)}">时间</td>
+                    <td th:text="${c.orderCount}">0</td>
+                    <td>¥<span th:text="${#numbers.formatDecimal(c.totalSpent,1,2)}">0.00</span></td>
+                    <td th:text="${@fmt.dt(c.lastActive)}">—</td>
+                    <td class="right">
+                        <a class="link-btn" th:href="@{/admin/customers/{id}(id=${c.id})}">查看日志</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="muted small" th:if="${#lists.isEmpty(customers)}">没有符合条件的客户。</p>
+        </section>
+
+        <nav class="pagination" th:if="${totalPages > 1}" aria-label="分页">
+            <a th:if="${page > 1}"
+               th:href="@{/admin/customers(q=${keyword}, page=${page - 1})}">上一页</a>
+            <a th:each="i : ${#numbers.sequence(1, totalPages)}"
+               th:href="@{/admin/customers(q=${keyword}, page=${i})}"
+               th:classappend="${i == page ? ' active' : ''}" th:text="${i}">1</a>
+            <a th:if="${page < totalPages}"
+               th:href="@{/admin/customers(q=${keyword}, page=${page + 1})}">下一页</a>
+        </nav>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
