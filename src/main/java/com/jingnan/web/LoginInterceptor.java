@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
@@ -25,14 +27,44 @@ public class LoginInterceptor implements HandlerInterceptor {
         if (session.getAttribute(SESSION_UID) != null) {
             return true;
         }
-        String target = request.getRequestURI();
-        String query = request.getQueryString();
-        if (query != null && !query.isBlank()) {
-            target = target + "?" + query;
+        String target = redirectTarget(request);
+        String loginUrl = request.getContextPath() + "/login";
+        if (target != null) {
+            loginUrl = loginUrl + "?redirect=" + URLEncoder.encode(target, StandardCharsets.UTF_8);
         }
-        response.sendRedirect(request.getContextPath() + "/login?redirect="
-                + URLEncoder.encode(target, StandardCharsets.UTF_8));
+        response.sendRedirect(loginUrl);
         return false;
+    }
+
+    /**
+     * 登录后要跳回的页面。
+     * GET 请求用当前地址；POST 请求改用来源页面，避免跳回只有 POST 映射的地址而出现 405。
+     * 找不到合适的来源页时返回 null，登录后按角色进入默认首页。
+     */
+    static String redirectTarget(HttpServletRequest request) {
+        if ("GET".equalsIgnoreCase(request.getMethod())) {
+            String target = request.getRequestURI();
+            String query = request.getQueryString();
+            return (query == null || query.isBlank()) ? target : target + "?" + query;
+        }
+        String referer = request.getHeader("Referer");
+        if (referer == null || referer.isBlank()) {
+            return null;
+        }
+        try {
+            URI uri = new URI(referer);
+            if (uri.getHost() != null && !uri.getHost().equalsIgnoreCase(request.getServerName())) {
+                return null;
+            }
+            String path = uri.getPath();
+            if (path == null || !path.startsWith(request.getContextPath() + "/")
+                    || path.equals(request.getRequestURI())) {
+                return null;
+            }
+            return uri.getQuery() == null ? path : path + "?" + uri.getQuery();
+        } catch (URISyntaxException e) {
+            return null;
+        }
     }
 
     /** 登录成功后写入会话 */

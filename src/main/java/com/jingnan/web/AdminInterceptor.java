@@ -19,9 +19,12 @@ public class AdminInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         HttpSession session = request.getSession();
         if (session.getAttribute(LoginInterceptor.SESSION_UID) == null) {
-            String target = request.getRequestURI();
-            response.sendRedirect(request.getContextPath() + "/login?redirect="
-                    + URLEncoder.encode(target, StandardCharsets.UTF_8));
+            String target = LoginInterceptor.redirectTarget(request);
+            String loginUrl = request.getContextPath() + "/login";
+            if (target != null) {
+                loginUrl = loginUrl + "?redirect=" + URLEncoder.encode(target, StandardCharsets.UTF_8);
+            }
+            response.sendRedirect(loginUrl);
             return false;
         }
         if (!"ADMIN".equals(session.getAttribute("loginRole"))) {
