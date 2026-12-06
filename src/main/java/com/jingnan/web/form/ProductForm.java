@@ -1,6 +1,8 @@
 package com.jingnan.web.form;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,17 +25,21 @@ public class ProductForm {
     @Size(max = 120, message = "副标题最多 120 个字符")
     private String subtitle;
 
+    @Size(max = 2000, message = "商品描述最多 2000 个字符")
     private String description;
 
     @NotNull(message = "请输入售价")
     @DecimalMin(value = "0.01", message = "售价必须大于 0")
+    @DecimalMax(value = "99999999.99", message = "售价不能超过 99999999.99")
     private BigDecimal price;
 
     @DecimalMin(value = "0.01", message = "划线价必须大于 0")
+    @DecimalMax(value = "99999999.99", message = "划线价不能超过 99999999.99")
     private BigDecimal originalPrice;
 
     @NotNull(message = "请输入库存")
     @Min(value = 0, message = "库存不能为负数")
+    @Max(value = 999999, message = "库存不能超过 999999")
     private Integer stock;
 
     @Size(max = 500, message = "图片地址过长")

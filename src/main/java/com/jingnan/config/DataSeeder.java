@@ -366,7 +366,10 @@ public class DataSeeder implements CommandLineRunner {
             order.setCancelledAt(createdAt.plusHours(2));
         }
 
-        boolean sold = status != OrderStatus.PENDING_PAYMENT && status != OrderStatus.CANCELLED;
+        // 与真实下单流程一致：创建订单即预占库存，已取消的订单相当于库存已回补
+        boolean reserve = status != OrderStatus.CANCELLED;
+        // 只有已付款的订单才写购买日志
+        boolean paid = status != OrderStatus.PENDING_PAYMENT && status != OrderStatus.CANCELLED;
         for (int i = 0; i < productIndexes.length; i++) {
             Product p = all.get(productIndexes[i]);
             OrderItem item = new OrderItem();
@@ -378,7 +381,7 @@ public class DataSeeder implements CommandLineRunner {
             item.setSubtotal(p.getPrice().multiply(BigDecimal.valueOf(quantities[i])));
             total = total.add(item.getSubtotal());
             order.getItems().add(item);
-            if (sold) {
+            if (reserve) {
                 productDao.decreaseStock(p.getId(), quantities[i]);
             }
         }
@@ -388,7 +391,7 @@ public class DataSeeder implements CommandLineRunner {
             item.setOrderId(orderId);
             orderDao.insertItem(item);
         }
-        if (sold) {
+        if (paid) {
             insertLog(user.getId(), CustomerLog.TYPE_PURCHASE, null, orderId,
                     "支付成功，共 " + order.getTotalQuantity() + " 件商品", order.getPaidAt());
         }

@@ -45,7 +45,8 @@ public class CartService {
             throw new BusinessException("该商品已下架");
         }
         int already = cartDao.findItem(userId, productId).map(CartItem::getQuantity).orElse(0);
-        if (already + quantity > product.getStock()) {
+        // 用 long 相加，避免 already + quantity 溢出成负数后绕过库存校验
+        if ((long) already + quantity > product.getStock()) {
             throw new BusinessException("库存不足，当前仅剩 " + product.getStock() + " 件");
         }
         cartDao.addItem(userId, productId, quantity);
