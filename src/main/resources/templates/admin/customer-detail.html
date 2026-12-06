@@ -90,7 +90,7 @@
                             </th:block>
                             <th:block th:if="${l.type == 'BROWSE'}">
                                 <a th:if="${l.productName != null}"
-                                   th:href="@{/products/{id}(id=${l.productId})}" th:text="${l.productName}">商品</a>
+                                   th:href="@{/admin/products/{id}/edit(id=${l.productId})}" th:text="${l.productName}">商品</a>
                                 <span th:if="${l.productName == null}">商品已删除</span>
                             </th:block>
                         </td>

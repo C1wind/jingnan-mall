@@ -7,6 +7,9 @@ import com.jingnan.domain.Category;
 import com.jingnan.domain.Product;
 import com.jingnan.service.CustomerLogService;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,6 +25,8 @@ import java.util.List;
  */
 @Controller
 public class ProductController {
+
+    private static final Logger log = LoggerFactory.getLogger(ProductController.class);
 
     private static final int PAGE_SIZE = 12;
 
@@ -81,11 +86,15 @@ public class ProductController {
         return "products/detail";
     }
 
-    /** 已登录的顾客查看商品详情时记录一条浏览日志 */
+    /** 已登录的顾客查看商品详情时记录一条浏览日志；日志写入失败不影响页面展示 */
     private void recordBrowse(HttpSession session, Product product) {
         Object uid = session.getAttribute(LoginInterceptor.SESSION_UID);
         if (uid != null && "CUSTOMER".equals(session.getAttribute("loginRole"))) {
-            customerLogService.recordBrowse(((Number) uid).longValue(), product);
+            try {
+                customerLogService.recordBrowse(((Number) uid).longValue(), product);
+            } catch (DataAccessException e) {
+                log.warn("记录浏览日志失败：用户 {}，商品 {}", uid, product.getId(), e);
+            }
         }
     }
 }
