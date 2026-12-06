@@ -21,9 +21,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 初始化演示数据：管理员、测试顾客、分类、商品与历史订单。
@@ -66,6 +68,8 @@ public class DataSeeder implements CommandLineRunner {
         }
         if (count("orders") == 0) {
             seedDemoOrders();
+        } else if (count("customer_logs") == 0) {
+            seedLogsForExistingOrders();
         }
 
         log.info("演示数据检查完成：用户 {} 个，商品 {} 件", count("users"), count("products"));
@@ -281,9 +285,47 @@ public class DataSeeder implements CommandLineRunner {
                 now.minusDays(5), now.minusDays(3), now.minusDays(2), now.minusDays(1), now.minusHours(2)
         };
         for (int i = 0; i < browsed.length; i++) {
+            if (browsed[i] >= products.size()) {
+                continue;   // 旧库商品较少时跳过
+            }
             insertLog(customer.getId(), CustomerLog.TYPE_BROWSE, products.get(browsed[i]).getId(), null,
                     "浏览商品详情", times[i]);
         }
+    }
+
+    /** 旧库升级：订单已存在但还没有日志时，为演示客户补齐浏览与购买日志 */
+    private void seedLogsForExistingOrders() {
+        User customer = userDao.findByUsername("demo").orElse(null);
+        if (customer == null) {
+            return;
+        }
+        List<Product> products = productDao.findAllForAdmin(null);
+        products.sort(Comparator.comparing(Product::getId));
+        seedBrowseLogs(customer, products, LocalDateTime.now());
+
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT o.id AS order_id, o.paid_at AS paid_at, COALESCE(SUM(oi.quantity), 0) AS qty "
+                        + "FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id "
+                        + "WHERE o.user_id = ? AND o.status IN ('PAID','SHIPPED','COMPLETED') "
+                        + "GROUP BY o.id, o.paid_at ORDER BY o.id", customer.getId());
+        for (Map<String, Object> row : rows) {
+            long orderId = ((Number) row.get("order_id")).longValue();
+            int quantity = ((Number) row.get("qty")).intValue();
+            insertLog(customer.getId(), CustomerLog.TYPE_PURCHASE, null, orderId,
+                    "支付成功，共 " + quantity + " 件商品", toLocalDateTime(row.get("paid_at")));
+        }
+        log.info("已为演示客户补充浏览日志与 {} 条购买日志", rows.size());
+    }
+
+    /** 驱动可能把 DATETIME 返回为 Timestamp 或 LocalDateTime，这里统一转换 */
+    private LocalDateTime toLocalDateTime(Object value) {
+        if (value instanceof Timestamp ts) {
+            return ts.toLocalDateTime();
+        }
+        if (value instanceof LocalDateTime dateTime) {
+            return dateTime;
+        }
+        return LocalDateTime.now();
     }
 
     private void insertLog(long userId, String type, Long productId, Long orderId, String detail,
