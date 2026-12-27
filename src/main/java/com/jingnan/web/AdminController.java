@@ -95,6 +95,9 @@ public class AdminController {
                                 BindingResult binding,
                                 Model model,
                                 RedirectAttributes redirectAttributes) {
+        if (form.getCategoryId() != null && !categoryDao.existsById(form.getCategoryId())) {
+            binding.rejectValue("categoryId", "invalid", "所选分类不存在");
+        }
         if (binding.hasErrors()) {
             model.addAttribute("categories", categoryDao.findAll());
             model.addAttribute("editing", false);
@@ -140,6 +143,9 @@ public class AdminController {
                                 RedirectAttributes redirectAttributes) {
         Product product = productDao.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "商品不存在"));
+        if (form.getCategoryId() != null && !categoryDao.existsById(form.getCategoryId())) {
+            binding.rejectValue("categoryId", "invalid", "所选分类不存在");
+        }
         if (binding.hasErrors()) {
             model.addAttribute("product", product);
             model.addAttribute("categories", categoryDao.findAll());
@@ -187,7 +193,7 @@ public class AdminController {
             order.setItems(orderDao.findItems(order.getId()));
         }
         model.addAttribute("orders", orders);
-        model.addAttribute("status", status == null ? "ALL" : status);
+        model.addAttribute("status", filter == null ? "ALL" : filter);
         model.addAttribute("statuses", OrderStatus.values());
         model.addAttribute("keyword", q);
         model.addAttribute("page", page);

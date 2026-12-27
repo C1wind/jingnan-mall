@@ -33,6 +33,7 @@
                     <label class="field">
                         <span>商品描述</span>
                         <textarea th:field="*{description}" rows="8" placeholder="介绍材质、尺寸、使用场景…"></textarea>
+                        <em class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">错误</em>
                     </label>
                     <label class="field">
                         <span>商品图片地址</span>
@@ -76,6 +77,7 @@
                         <label class="field">
                             <span>角标</span>
                             <input type="text" th:field="*{badge}" placeholder="新品 / 热销，可留空">
+                            <em class="field-error" th:if="${#fields.hasErrors('badge')}" th:errors="*{badge}">错误</em>
                         </label>
                         <label class="field">
                             <span>状态</span>
@@ -83,6 +85,7 @@
                                 <option value="ON_SALE">在售</option>
                                 <option value="OFF_SHELF">已下架</option>
                             </select>
+                            <em class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">错误</em>
                         </label>
                     </div>
                     <p class="form-hint">下架商品不会在前台展示，并会从所有用户购物车中移除。</p>

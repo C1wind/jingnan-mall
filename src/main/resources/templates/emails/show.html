@@ -6,8 +6,10 @@
 
 <main>
     <div class="container breadcrumb">
-        <a th:href="@{/orders}">我的订单</a><span>/</span>
-        <a th:href="@{/orders/{id}(id=${order.id})}" th:text="${order.orderNo}">订单</a><span>/</span>
+        <a th:if="${adminView != true}" th:href="@{/orders}">我的订单</a>
+        <a th:if="${adminView == true}" th:href="@{/admin/orders}">订单管理</a><span>/</span>
+        <a th:href="${adminView == true} ? @{/admin/orders/{id}(id=${order.id})} : @{/orders/{id}(id=${order.id})}"
+           th:text="${order.orderNo}">订单</a><span>/</span>
         <span class="current">通知邮件</span>
     </div>
 
@@ -22,13 +24,14 @@
                     · <span th:text="${email.success ? '已通过 SMTP 投递' : '演示模式：内容已存档'}">状态</span>
                 </p>
             </div>
-            <a class="link-arrow" th:href="@{/orders/{id}(id=${order.id})}">返回订单 <span>→</span></a>
+            <a class="link-arrow"
+               th:href="${adminView == true} ? @{/admin/orders/{id}(id=${order.id})} : @{/orders/{id}(id=${order.id})}">返回订单 <span>→</span></a>
         </div>
 
         <div class="email-frame" th:utext="${email.content}"></div>
 
         <p class="email-note">
-            说明：本地演示未配置 SMTP 服务器，邮件正文会完整保存在 email_logs 表中并在此预览；
+            说明：邮件正文会完整保存在 email_logs 表中并在此预览；
             配置 app.mail-enabled=true 与邮箱参数后，同一封邮件会真实投递到收件邮箱。
         </p>
     </div>

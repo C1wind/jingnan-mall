@@ -32,6 +32,11 @@ public class CategoryDao {
         return jdbc.query("SELECT * FROM categories ORDER BY sort_order, id", MAPPER);
     }
 
+    public boolean existsById(long id) {
+        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM categories WHERE id = ?", Integer.class, id);
+        return count != null && count > 0;
+    }
+
     public long insert(Category c) {
         jdbc.update("INSERT INTO categories (name, slug, sort_order) VALUES (?, ?, ?)",
                 c.getName(), c.getSlug(), c.getSortOrder());

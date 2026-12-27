@@ -39,7 +39,8 @@
                         <div class="table-product">
                             <img th:src="${p.imageUrl}" th:alt="${p.name}">
                             <div>
-                                <a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">商品</a>
+                                <a th:href="${p.status.name() == 'ON_SALE'} ? @{/products/{id}(id=${p.id})} : @{/admin/products/{id}/edit(id=${p.id})}"
+                                   th:text="${p.name}">商品</a>
                                 <em th:text="${p.subtitle}">副标题</em>
                             </div>
                         </div>

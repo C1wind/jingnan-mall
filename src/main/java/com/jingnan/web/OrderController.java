@@ -2,10 +2,13 @@ package com.jingnan.web;
 
 import com.jingnan.common.BusinessException;
 import com.jingnan.common.OrderStatus;
+import com.jingnan.common.ProductStatus;
 import com.jingnan.dao.EmailLogDao;
 import com.jingnan.dao.OrderDao;
+import com.jingnan.dao.ProductDao;
 import com.jingnan.domain.EmailLog;
 import com.jingnan.domain.Order;
+import com.jingnan.domain.OrderItem;
 import com.jingnan.service.OrderService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -18,9 +21,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 顾客订单：订单历史、详情、模拟支付、取消与通知邮件预览。
@@ -33,11 +38,14 @@ public class OrderController {
     private final OrderService orderService;
     private final OrderDao orderDao;
     private final EmailLogDao emailLogDao;
+    private final ProductDao productDao;
 
-    public OrderController(OrderService orderService, OrderDao orderDao, EmailLogDao emailLogDao) {
+    public OrderController(OrderService orderService, OrderDao orderDao, EmailLogDao emailLogDao,
+                           ProductDao productDao) {
         this.orderService = orderService;
         this.orderDao = orderDao;
         this.emailLogDao = emailLogDao;
+        this.productDao = productDao;
     }
 
     @GetMapping("/orders")
@@ -73,8 +81,18 @@ public class OrderController {
     @GetMapping("/orders/{id}")
     public String detail(@PathVariable long id, HttpSession session, Model model) {
         Order order = ownedOrder(id, session);
+        // 只有仍在售的商品才给出前台链接，下架或删除的商品只展示快照名称
+        Set<Long> onSaleProductIds = new HashSet<>();
+        for (OrderItem item : order.getItems()) {
+            if (item.getProductId() != null) {
+                productDao.findById(item.getProductId())
+                        .filter(p -> p.getStatus() == ProductStatus.ON_SALE)
+                        .ifPresent(p -> onSaleProductIds.add(p.getId()));
+            }
+        }
         model.addAttribute("order", order);
         model.addAttribute("emails", emailLogDao.findByOrder(id));
+        model.addAttribute("onSaleProductIds", onSaleProductIds);
         return "orders/detail";
     }
 
@@ -136,6 +154,7 @@ public class OrderController {
         }
         model.addAttribute("email", email);
         model.addAttribute("order", order);
+        model.addAttribute("adminView", admin);
         return "emails/show";
     }
 

@@ -72,12 +72,21 @@ public class AuthController {
         if (binding.hasErrors()) {
             return "auth/register";
         }
+        if (!form.getPassword().equals(form.getConfirmPassword())) {
+            binding.rejectValue("confirmPassword", "mismatch", "两次输入的密码不一致");
+            return "auth/register";
+        }
         try {
             authService.register(form);
             redirectAttributes.addFlashAttribute("ok", "注册成功，请使用新账号登录");
             return "redirect:/login";
         } catch (BusinessException e) {
-            binding.rejectValue("username", "duplicate", e.getMessage());
+            // 邮箱重复提示挂在邮箱字段，其余（登录名重复）挂在登录名字段
+            if (e.getMessage() != null && e.getMessage().contains("邮箱")) {
+                binding.rejectValue("email", "duplicate", e.getMessage());
+            } else {
+                binding.rejectValue("username", "duplicate", e.getMessage());
+            }
             return "auth/register";
         }
     }

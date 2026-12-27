@@ -76,9 +76,11 @@
                             <div class="table-product">
                                 <img th:src="${it.productImage}" th:alt="${it.productName}">
                                 <div>
-                                    <a th:if="${it.productId != null}" th:href="@{/products/{id}(id=${it.productId})}"
+                                    <a th:if="${it.productId != null and onSaleProductIds.contains(it.productId)}"
+                                       th:href="@{/products/{id}(id=${it.productId})}"
                                        th:text="${it.productName}">商品</a>
-                                    <span th:if="${it.productId == null}" th:text="${it.productName}">商品</span>
+                                    <span th:if="${it.productId == null or !onSaleProductIds.contains(it.productId)}"
+                                          th:text="${it.productName}">商品</span>
                                     <em>商品快照，价格按下单时计算</em>
                                 </div>
                             </div>

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -49,6 +50,7 @@ public class ProductForm {
     private String badge;
 
     @NotBlank(message = "请选择状态")
+    @Pattern(regexp = "ON_SALE|OFF_SHELF", message = "商品状态不合法")
     private String status = "ON_SALE";
 
     public Long getCategoryId() { return categoryId; }
