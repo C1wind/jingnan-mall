@@ -29,7 +29,7 @@
                 <div class="field-row">
                     <label class="field">
                         <span>登录名</span>
-                        <input type="text" th:field="*{username}" autocomplete="username" placeholder="3-20 位字母或数字">
+                        <input type="text" th:field="*{username}" autocomplete="username" placeholder="3-20 位字母、数字或下划线">
                         <em class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">错误</em>
                     </label>
                     <label class="field">

@@ -28,6 +28,9 @@ public class AuthService {
         if (userDao.existsByUsername(form.getUsername())) {
             throw new BusinessException("该登录名已被注册，请更换一个");
         }
+        if (userDao.existsByEmail(form.getEmail())) {
+            throw new BusinessException("该邮箱已被注册，请更换一个");
+        }
         User user = new User();
         user.setUsername(form.getUsername());
         user.setPassword(passwordEncoder.encode(form.getPassword()));

@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS users (
     role        VARCHAR(16)  NOT NULL DEFAULT 'CUSTOMER' COMMENT '角色',
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_users_username (username)
+    UNIQUE KEY uk_users_username (username),
+    UNIQUE KEY uk_users_email (email)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT '用户表';
 
 CREATE TABLE IF NOT EXISTS categories (

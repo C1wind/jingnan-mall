@@ -56,6 +56,11 @@ public class UserDao {
         return count != null && count > 0;
     }
 
+    public boolean existsByEmail(String email) {
+        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE email = ?", Integer.class, email);
+        return count != null && count > 0;
+    }
+
     public long insert(User user) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {

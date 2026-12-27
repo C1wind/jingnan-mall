@@ -47,6 +47,7 @@ public class ProductController {
                        @RequestParam(defaultValue = "1") int page,
                        Model model) {
         page = Math.max(page, 1);
+        sort = normalizeSort(sort);
         List<Category> categories = categoryDao.findAll();
         Long categoryId = category;
         Category currentCategory = null;
@@ -84,6 +85,14 @@ public class ProductController {
         model.addAttribute("product", product);
         model.addAttribute("related", productDao.findRelated(product.getCategoryId(), product.getId(), 4));
         return "products/detail";
+    }
+
+    /** 只接受白名单内的排序值，其余一律按默认排序处理 */
+    private static String normalizeSort(String sort) {
+        if ("sales".equals(sort) || "price_asc".equals(sort) || "price_desc".equals(sort)) {
+            return sort;
+        }
+        return "default";
     }
 
     /** 已登录的顾客查看商品详情时记录一条浏览日志；日志写入失败不影响页面展示 */

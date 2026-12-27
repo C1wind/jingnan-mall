@@ -249,7 +249,7 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
         List<Product> products = productDao.findAllForAdmin(null);
-        if (products.size() < 15) {
+        if (products.size() < 17) {
             return;
         }
         products.sort(Comparator.comparing(Product::getId));
