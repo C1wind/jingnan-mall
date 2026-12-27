@@ -53,12 +53,12 @@
 ```sql
 CREATE DATABASE IF NOT EXISTS jingnan_mall
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS 'mall'@'%' IDENTIFIED BY 'mall123';
-GRANT ALL PRIVILEGES ON jingnan_mall.* TO 'mall'@'%';
+CREATE USER IF NOT EXISTS 'jingnan'@'%' IDENTIFIED BY 'jingnan123';
+GRANT ALL PRIVILEGES ON jingnan_mall.* TO 'jingnan'@'%';
 FLUSH PRIVILEGES;
 ```
 
-数据库连接默认读取 `127.0.0.1:3307` 的 `jingnan_mall`，可通过环境变量
+数据库连接默认读取 `127.0.0.1:3306` 的 `jingnan_mall`，可通过环境变量
 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD` 覆盖。
 
 ### 2. 启动应用
@@ -129,7 +129,7 @@ docker compose down
 docker build -t jingnan-mall .
 docker run -d -p 8080:8080 \
   -e DB_HOST=your-mysql-host -e DB_PORT=3306 \
-  -e DB_NAME=jingnan_mall -e DB_USER=mall -e DB_PASSWORD=mall123 \
+  -e DB_NAME=jingnan_mall -e DB_USER=jingnan -e DB_PASSWORD=jingnan123 \
   jingnan-mall
 ```
 
